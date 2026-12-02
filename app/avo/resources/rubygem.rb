@@ -3,6 +3,7 @@
 class Avo::Resources::Rubygem < Avo::BaseResource
   self.title = :name
   self.includes = []
+  self.single_includes = %i[latest_version organization linkset gem_download]
   self.search = {
     query: lambda {
              search_term = ActiveRecord::Base.sanitize_sql_like(params[:q])

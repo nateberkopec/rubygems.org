@@ -3,6 +3,7 @@
 class Avo::Resources::Organization < Avo::BaseResource
   self.title = :name
   self.includes = []
+  self.single_includes = %i[organization_onboarding]
   self.search = {
     query: lambda {
              query.where("name LIKE ? OR handle LIKE ?", "%#{params[:q]}%", "%#{params[:q]}%")

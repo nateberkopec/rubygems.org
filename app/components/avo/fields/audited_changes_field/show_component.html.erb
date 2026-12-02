@@ -2,7 +2,7 @@
   <% records&.each do |gid, changes, unchanged| %>
     <h3><%= gid %></h3>
     <%= render Avo::AuditedChangesRecordDiff::ShowComponent.new(
-      gid:,
+      snapshot: helpers.audit_page.snapshots.fetch(gid),
       changes:,
       unchanged:,
       view:,

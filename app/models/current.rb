@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Current < ActiveSupport::CurrentAttributes
+  attribute :admin_action_page, :admin_form_options
   attribute :request
   attribute :user
   # The ApiKey that authenticated this request, if any.

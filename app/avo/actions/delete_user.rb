@@ -16,7 +16,7 @@ class Avo::Actions::DeleteUser < Avo::Actions::ApplicationAction
     users = if record
               "user #{record.display_handle} with #{record.email}"
             elsif query
-              "#{query.count} selected users"
+              "#{Current.admin_action_page.count} selected users"
             else
               "the selected users"
             end

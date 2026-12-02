@@ -24,10 +24,10 @@
 
         <% if Gemcutter::ENABLE_DEVELOPMENT_LOG_IN %>
           <p>Since this is development mode, you can choose any admin from the list below to log in as that admin.</p>
-          <% if Admin::GitHubUser.any? %>
+          <% if page.admins.any? %>
             <ul class="admin-list">
-              <% Admin::GitHubUser.find_each do |user| %>
-                <li><%= link_to "login as #{user.login}", controller: :oauth, action: :development_log_in_as, admin_github_user_id: user.id %></li>
+              <% page.admins.each do |id, login| %>
+                <li><%= link_to "login as #{login}", controller: :oauth, action: :development_log_in_as, admin_github_user_id: id %></li>
               <% end %>
             </ul>
           <% else %>

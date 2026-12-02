@@ -33,7 +33,8 @@ class Gemcutter::Middleware::AdminAuth
         return
       end
       return if allow_unauthenticated_request?(request)
-      login_page = ApplicationController.renderer.new(request.env).render(template: "avo/login", layout: false)
+      renderer = ApplicationController.renderer.new(request.env)
+      login_page = renderer.render(template: "avo/login", layout: false, locals: { page: AdminLoginPage.start })
 
       headers = { "cache-control" => "private, max-age=0", "set-cookie" => cookies.to_header }
       headers.compact_blank!

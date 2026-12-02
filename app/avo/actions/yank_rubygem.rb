@@ -7,7 +7,7 @@ class Avo::Actions::YankRubygem < Avo::Actions::ApplicationAction
     # On the index view with several gems selected there is no single record,
     # so only "All" (every version of each selected gem) is offered.
     field :version, as: :select,
-      options: -> { [OPTION_ALL] + (record ? record.versions.indexed.pluck(:number, :id) : []) },
+      options: -> { [OPTION_ALL] + (record ? Current.admin_action_page.versions : []) },
       help: "Select Version which needs to be yanked."
     super
   end
@@ -25,7 +25,7 @@ class Avo::Actions::YankRubygem < Avo::Actions::ApplicationAction
     if record
       "Are you sure you would like to yank gem #{record.name}?"
     else
-      "Are you sure you would like to yank all versions of #{query ? "#{query.count} selected gems" : 'the selected gems'}?"
+      "Are you sure you would like to yank all versions of #{query ? "#{Current.admin_action_page.count} selected gems" : 'the selected gems'}?"
     end
   }
 

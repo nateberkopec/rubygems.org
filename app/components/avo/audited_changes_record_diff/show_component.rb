@@ -1,38 +1,24 @@
 # frozen_string_literal: true
 
 class Avo::AuditedChangesRecordDiff::ShowComponent < ViewComponent::Base
-  def initialize(gid:, changes:, unchanged:, view:, user:) # rubocop:disable Lint/MissingSuper
-    @gid = gid
+  def initialize(snapshot:, changes:, unchanged:, view:, user:) # rubocop:disable Lint/MissingSuper
     @changes = changes
     @unchanged = unchanged
     @user = user
     @view = view
 
-    global_id = GlobalID.parse(gid)
-    resource_class = Avo.resource_manager.get_resource_by_model_class(global_id.model_class)
-    unless resource_class
-      Rails.logger.info "No avo resource class for #{global_id} found"
-      return
-    end
+    return unless snapshot
 
-    record = begin
-      global_id.find
-    rescue ActiveRecord::RecordNotFound
-      global_id.model_class.new(id: global_id.model_id)
-    end
-    @resource = resource_class.new(record:, view:, user:).detect_fields
-
-    @old_resource = resource_class
-      .new(record: resource.model_class.new(**unchanged, **changes.transform_values(&:first)), view:, user:).detect_fields
-    @new_resource = resource_class
-      .new(record: resource.model_class.new(**unchanged, **changes.transform_values(&:last)), view:, user:).detect_fields
+    @resource = snapshot.resource_class.new(record: snapshot.record, view:, user:).detect_fields
+    @old_resource = snapshot.resource_class.new(record: snapshot.before, view:, user:).detect_fields
+    @new_resource = snapshot.resource_class.new(record: snapshot.after, view:, user:).detect_fields
   end
 
   def render?
     @resource.present?
   end
 
-  attr_reader :gid, :changes, :unchanged, :user, :resource, :old_resource, :new_resource, :view
+  attr_reader :changes, :unchanged, :user, :resource, :old_resource, :new_resource, :view
 
   def sorted_fields
     # Not `only_fields`, which returns them unhydrated: `each_field` asks each

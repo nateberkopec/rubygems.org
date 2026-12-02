@@ -148,6 +148,11 @@ end
 
 Rails.configuration.to_prepare do
   Avo::ApplicationController.include GitHubOAuthable
+  Avo::ApplicationController.include ViewGraph::Rendering
+  Avo::ActionsController.prepend AdminActionRendering
+  Avo::ResourcesController.prepend AdminResourceRendering
+  Avo::ResourcesController.helper_method :admin_event_targets
+  Avo::Fields::BelongsToField.prepend AdminFormOptions::Field
   Avo::BaseController.prepend AvoAuditable
   Avo::BaseResource.prepend Avo::Resources::Concerns::AvoAuditableResource
   Avo::Concerns::HasItems.prepend Avo::Resources::Concerns::AvoAuditableResource::HasItemsIncludeComment

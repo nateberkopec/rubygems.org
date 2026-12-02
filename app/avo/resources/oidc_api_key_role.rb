@@ -30,7 +30,7 @@ class Avo::Resources::OIDCApiKeyRole < Avo::BaseResource
     field :api_key_permissions, as: :nested, disabled: true do
       field :valid_for, as: :text, format_using: -> { value&.iso8601 }, disabled: true
       field :scopes, as: :tags, suggestions: ApiKey::API_SCOPES.map { { label: it, value: it } }, enforce_suggestions: true, disabled: true
-      field :gems, as: :tags, suggestions: -> { Rubygem.limit(10).pluck(:name).map { { value: it, label: it } } }, disabled: true
+      field :gems, as: :tags, suggestions: -> { Current.admin_form_options.suggestions.gems }, disabled: true
     end
     field :access_policy, as: :nested, update_using: -> { Avo::Resources::OIDCApiKeyRole.merge_conditions(record, value) } do
       field :statements, as: :array_of, field: :nested, readonly: true do

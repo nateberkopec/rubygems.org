@@ -6,9 +6,8 @@ class Avo::Fields::GlobalIdField < Avo::Fields::BelongsToField
   delegate(*%i[values_for_type custom?], to: :@nil)
 
   def value
-    super&.find
-  rescue ActiveRecord::RecordNotFound
-    nil
+    gid = super
+    Avo::Current.view_context.admin_event_targets.fetch(gid.to_s) if gid
   end
 
   def view_component_name = "BelongsToField"

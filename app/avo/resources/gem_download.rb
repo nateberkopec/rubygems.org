@@ -2,7 +2,7 @@
 
 class Avo::Resources::GemDownload < Avo::BaseResource
   self.title = :inspect
-  self.includes = %i[rubygem version]
+  self.includes = [:version, rubygem: :most_recent_version]
 
   self.index_query = lambda {
     query.order(count: :desc)

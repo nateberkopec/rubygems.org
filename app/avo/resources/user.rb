@@ -3,6 +3,7 @@
 class Avo::Resources::User < Avo::BaseResource
   self.title = :name
   self.includes = []
+  self.single_includes = %i[webauthn_verification]
   self.search = {
     query: lambda {
              search_term = "%#{ActiveRecord::Base.sanitize_sql_like(params[:q])}%"
