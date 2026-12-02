@@ -7,9 +7,13 @@ require "concurrent"
 class ViewGraph
   class_attribute :sources, instance_accessor: false, default: {}.freeze
 
-  def self.input(*names)
+  class_attribute :input_fields, instance_accessor: false, default: {}.freeze
+
+  def self.input(*names, &prepare)
+    raise ArgumentError, "Expected one computed input" if prepare && names.size != 1
     names.each do |name|
       raise ArgumentError, "Duplicate field: #{name}" if method_defined?(name) || private_method_defined?(name)
+      self.input_fields = input_fields.merge(name => prepare).freeze
       define_method(name) { @inputs.fetch(name) }
     end
   end
@@ -19,7 +23,7 @@ class ViewGraph
     raise ArgumentError, "Duplicate field: #{name}" if method_defined?(name) || private_method_defined?(name)
 
     parents = Array(after).dup.freeze
-    parents.each { |parent| sources.fetch(parent) }
+    parents.each { |parent| sources.fetch(parent) unless input_fields.key?(parent) }
     self.sources = sources.merge(name => [parents, connection, loader].freeze).freeze
     define_method(name) { @nodes.fetch(name).value! }
   end
@@ -28,14 +32,17 @@ class ViewGraph
     new(**inputs)
   end
 
-  private_class_method :new, :input, :fetch, :sources=
+  private_class_method :new, :input, :fetch, :sources=, :input_fields=
 
   def initialize(**inputs)
-    @inputs = inputs.freeze
+    @inputs = inputs.dup
+    self.class.input_fields.each { |name, prepare| @inputs[name] = prepare.call(**inputs) if prepare }
+    @inputs.freeze
     sources = self.class.sources
     plan = Fetches.new(database: sources.any? { |_, (_, connection, _)| connection }) unless sources.empty?
     @nodes = sources.each_with_object({}) do |(name, (parents, connection, loader)), nodes|
-      nodes[name] = plan.fetch(after: nodes.fetch_values(*parents), connection:) { |*values| loader.call(*values, **inputs) }
+      after = parents.map { |parent| nodes.fetch(parent) { Concurrent::Promises.fulfilled_future(@inputs.fetch(parent)) } }
+      nodes[name] = plan.fetch(after:, connection:) { |*values| loader.call(*values, **inputs) }
     end.freeze
     freeze
   end

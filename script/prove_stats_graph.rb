@@ -101,3 +101,29 @@ page = page_type.start(page: 1)
 raise "Dependent field required a view read" unless joined.wait(5)
 raise "Incorrect dependent values" unless page.totals == [Rubygem.total_count, User.count]
 puts "PASS: both parents fed a dependent node before its first read"
+
+caller_thread = Thread.current
+entered = Concurrent::Event.new
+release_io = Concurrent::Event.new
+io_page = Class.new(ViewGraph) do
+  input :allowed? do |allow:|
+    raise "Policy ran off the caller thread" unless Thread.current == caller_thread
+    allow
+  end
+  fetch :body, after: :allowed?, connection: false do |allowed, **|
+    next unless allowed
+    entered.set
+    raise "I/O was never released" unless release_io.wait(5)
+    "image"
+  end
+end
+raise "Denied request performed I/O" unless io_page.start(allow: false).body.nil? && !entered.set?
+page = io_page.start(allow: true)
+begin
+  raise "I/O waited for its field reader" unless entered.wait(5)
+  raise "I/O held a database connection" unless ActiveRecord::Base.connection_pool.stat[:busy].zero?
+ensure
+  release_io.set
+end
+raise "Lost I/O result" unless page.body == "image"
+puts "PASS: the caller decided access; only the allowed request started I/O, with no database lease"

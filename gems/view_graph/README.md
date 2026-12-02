@@ -24,6 +24,8 @@ end
 
 Including `ViewGraph::Rendering` also guards Rails' `render_to_body` boundary for implicit templates and ordinary `render` calls. This catches SQL inside serializers and layouts even on error responses. Arguments evaluated before `render` are outside that boundary. Use the block form to guard response construction as well.
 
+An `input` with a block is calculated once on the calling thread, before any fetch starts. Use it for request-bound policy decisions: `input(:allowed?) { |policy:, **| policy.show? }`. A fetch can depend on an input just like a fetch result: `fetch(:details, after: :allowed?) { |allowed, record:, **| record.details.to_a if allowed }`. Both blocks receive the original start keywords; a declared dependency passes its value positionally.
+
 For responses without a template, `render_page(plan) { |page| render json: page.rows }` guards the block, including evaluation of the renderer arguments and serialization. Rails still selects the response format and status.
 
 Each pool has one shared executor. Its maximum width is the pool limit, optionally lowered by `VIEW_GRAPH_CONNECTIONS`. Set an explicit positive width for unlimited pools. One worker, an already-held connection, or an open transaction runs the plan inline. Workers use the originating role and shard with writes disabled. Declare a file or HTTP read with `fetch(:body, connection: false) { ... }` to use the same bounded scheduler without reserving an Active Record connection while waiting on I/O. Pass request-specific inputs explicitly rather than relying on thread-local controller state.

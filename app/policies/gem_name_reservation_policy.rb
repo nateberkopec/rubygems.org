@@ -8,12 +8,9 @@ class GemNameReservationPolicy < ApplicationPolicy
   delegate :organization, to: :gem_name_reservation
 
   def create?
-    organization_member_with_role?(user, :admin) || deny(t(:forbidden))
+    (organization && policy!(user, organization).manage_gem_name_reservations?) || deny(t(:forbidden))
   end
 
   alias new? create?
-
-  def destroy?
-    organization_member_with_role?(user, :admin) || deny(t(:forbidden))
-  end
+  alias destroy? create?
 end

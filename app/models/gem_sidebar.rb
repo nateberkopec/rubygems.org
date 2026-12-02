@@ -15,7 +15,7 @@ class GemSidebar < ViewGraph
     Owner = Data.define(:id, :display_id, :display_handle)
     Role = Data.define(:name, :token)
 
-    fetch :access do |rubygem:, user:, **|
+    input :access do |rubygem:, user:, **|
       policy = Pundit.policy!(user, rubygem)
       Access.new(policy.show_unconfirmed_ownerships?, policy.configure_trusted_publishers?, policy.configure_oidc?, policy.show_events?)
     end
@@ -29,7 +29,7 @@ class GemSidebar < ViewGraph
     fetch(:unconfirmed?) { |rubygem:, user:, **| rubygem.unconfirmed_ownership?(user) }
     fetch(:organization) { |rubygem:, **| rubygem.organization }
     fetch(:owners) { |rubygem:, **| owner_rows(rubygem.owners) }
-    fetch(:show_owner_mfa?) { |rubygem:, user:, **| !rubygem.owned_by_organization? && rubygem.owned_by?(user) }
+    input(:show_owner_mfa?) { |rubygem:, user:, **| !rubygem.owned_by_organization? && rubygem.owned_by?(user) }
     fetch(:without_mfa, after: :show_owner_mfa?) { |show, rubygem:, **| owner_rows(rubygem.owners.without_mfa) if show }
 
     fetch :links do |rubygem:, version:, **|

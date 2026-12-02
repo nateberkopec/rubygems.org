@@ -30,7 +30,7 @@
         <%= c.list_item(data: { testid: "gem-name-reservation" }) do %>
           <div class="flex flex-row w-full items-center justify-between">
             <p class="text-neutral-800 dark:text-white"><%= gem_name_reservation.name %></p>
-            <% if gem_name_reservation.removable? %>
+            <% if page.manage? %>
               <%= render ButtonComponent.new(
                 t(".remove"),
                 organization_gem_name_reservation_path(page.organization, gem_name_reservation.id),

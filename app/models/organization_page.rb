@@ -3,9 +3,9 @@
 class OrganizationPage < ViewGraph
   input :organization
 
-  fetch(:reservations_link?) { |policy:, **| policy.list_gem_name_reservations? }
-  fetch(:teams_link?) { |policy:, organization:, **| FeatureFlag.enabled?(FeatureFlag::ORGANIZATION_TEAMS, organization) && policy.list_teams? }
-  fetch(:settings_link?) { |policy:, **| policy.edit? }
+  input(:reservations_link?) { |policy:, **| policy.list_gem_name_reservations? }
+  input(:teams_link?) { |policy:, organization:, **| FeatureFlag.enabled?(FeatureFlag::ORGANIZATION_TEAMS, organization) && policy.list_teams? }
+  input(:settings_link?) { |policy:, **| policy.edit? }
 
   class Gems < self
     input :sort, :sort_options
@@ -19,13 +19,13 @@ class OrganizationPage < ViewGraph
   class Dashboard < Gems
     fetch(:memberships) { |organization:, **| organization.memberships.preload(:user).strict_loading.readonly.to_a.freeze }
     fetch(:member?) { |user:, organization:, **| organization.user_is_member?(user) }
-    fetch(:add_gem?) { |policy:, **| policy.add_gem? }
-    fetch(:invite?) { |policy:, **| policy.invite_member? }
+    input(:add_gem?) { |policy:, **| policy.add_gem? }
+    input(:invite?) { |policy:, **| policy.invite_member? }
   end
 
   class Members < self
-    fetch(:invite?) { |policy:, **| policy.invite_member? }
-    fetch(:private_list?) { |policy:, **| policy.list_memberships? }
+    input(:invite?) { |policy:, **| policy.invite_member? }
+    input(:private_list?) { |policy:, **| policy.list_memberships? }
     fetch :memberships, after: :private_list? do |private_list, organization:, **|
       scope = private_list ? organization.memberships_including_unconfirmed : organization.memberships
       scope.preload(:user).strict_loading.readonly.to_a.freeze
@@ -35,12 +35,12 @@ class OrganizationPage < ViewGraph
   class MemberForm < self
     input :membership
     fetch(:member_user) { |membership:, **| membership.user }
-    fetch(:invite?) { |policy:, **| policy.invite_member? }
+    input(:invite?) { |policy:, **| policy.invite_member? }
   end
 
   class Teams < self
     fetch(:teams) { |organization:, **| organization.organization_teams.order(:name).readonly.to_a.freeze }
-    fetch(:create_team?) { |policy:, **| policy.create_team? }
+    input(:create_team?) { |policy:, **| policy.create_team? }
   end
 
   class Team < self
@@ -48,12 +48,10 @@ class OrganizationPage < ViewGraph
   end
 
   class Reservations < self
-    Row = Data.define(:id, :name, :removable?)
-
-    fetch(:manage?) { |policy:, **| policy.manage_gem_name_reservations? }
-    fetch :reservations do |organization:, user:, number:, per:, **|
+    input(:manage?) { |policy:, **| policy.manage_gem_name_reservations? }
+    fetch :reservations do |organization:, number:, per:, **|
       scope = organization.gem_name_reservations.order(:name).page(number).per(per)
-      PageSlice.from(scope) { |record| Row.new(record.id, record.name, Pundit.policy!(user, record).destroy?) }
+      PageSlice.from(scope.select(:id, :name).strict_loading.readonly)
     end
   end
 

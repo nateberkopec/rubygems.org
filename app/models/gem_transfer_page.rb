@@ -16,11 +16,15 @@ class GemTransferPage < ViewGraph
   end
 
   class Users < self
-    fetch :roles, after: :invites do |invites, transfer:, user:|
-      next if invites.empty?
+    input :can_invite_owner? do |transfer:, user:|
       membership = Membership.new(organization: transfer.organization, role: :owner)
+      Pundit.policy!(user, membership).create?
+    end
+
+    fetch :roles, after: %i[invites can_invite_owner?] do |invites, can_invite_owner, **|
+      next if invites.empty?
       roles = OrganizationInvite.roles
-      roles = roles.except("owner") unless Pundit.policy!(user, membership).create?
+      roles = roles.except("owner") unless can_invite_owner
       roles.map { |role, _| [Membership.human_attribute_name("role.#{role}"), role] }.freeze
     end
   end
