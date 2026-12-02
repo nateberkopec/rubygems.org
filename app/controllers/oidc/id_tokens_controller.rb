@@ -7,7 +7,6 @@ class OIDC::IdTokensController < ApplicationController
 
   verify_session_before
 
-  before_action :find_id_token, except: %i[index]
   before_action :set_page, only: :index
 
   layout "subject"
@@ -23,14 +22,10 @@ class OIDC::IdTokensController < ApplicationController
   def show
     add_breadcrumb(t("breadcrumbs.settings"), edit_settings_path)
     add_breadcrumb(t("oidc.id_tokens.index.title"), profile_oidc_id_tokens_path)
-    add_breadcrumb(@id_token.jti)
+    scope = current_user.oidc_id_tokens.preload(:api_key, :api_key_role, :provider)
+    page = AccountPage::Lookup.start(user: current_user, scope:, id: params.expect(:id))
+    add_breadcrumb(page.record.jti)
 
-    render_page AccountPage::Detail.start(user: current_user, record: @id_token), view: OIDC::IdTokens::ShowView
-  end
-
-  private
-
-  def find_id_token
-    @id_token = current_user.oidc_id_tokens.preload(:api_key, :api_key_role, :provider).strict_loading.find(params.expect(:id))
+    render_page page, view: OIDC::IdTokens::ShowView
   end
 end

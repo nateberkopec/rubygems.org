@@ -13,6 +13,6 @@ class Api::V1::OIDC::IdTokensController < Api::BaseController
   def show
     # Authorize before the lookup so an unscoped key cannot tell a real id from an unknown one.
     authorize OIDC::IdToken, :show?
-    render_json_payload ApiPayloadPage::Record.start(record: @api_key.user.oidc_id_tokens.find(params.expect(:id)))
+    render_json_payload ApiPayloadPage::Lookup.start(scope: @api_key.user.oidc_id_tokens, id: params.expect(:id))
   end
 end

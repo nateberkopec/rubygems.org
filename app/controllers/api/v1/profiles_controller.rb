@@ -4,7 +4,7 @@ class Api::V1::ProfilesController < Api::BaseController
   before_action :deny_shared_cache, only: :me
 
   def show
-    render_payload ApiPayloadPage::Record.start(record: User.find_by_slug!(params[:id]))
+    render_payload ApiPayloadPage::Profile.start(slug: params[:id])
   end
 
   def me

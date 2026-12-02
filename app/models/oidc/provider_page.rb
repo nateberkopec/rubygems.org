@@ -10,10 +10,10 @@ class OIDC::ProviderPage < AccountPage
   end
 
   class Show < self
-    input :provider
+    fetch(:provider) { |id:, **| OIDC::Provider.find(id) }
     Role = Data.define(:name, :token, :provider)
 
-    fetch :roles do |user:, provider:|
+    fetch :roles, after: :provider do |provider, user:, **|
       PageSlice.from(user.oidc_api_key_roles.where(provider:).page(1).per(10)) { |role| Role.new(role.name, role.token, provider) }
     end
   end

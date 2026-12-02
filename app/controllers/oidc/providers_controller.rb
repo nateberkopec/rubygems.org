@@ -5,7 +5,6 @@ class OIDC::ProvidersController < ApplicationController
 
   verify_session_before
 
-  before_action :find_provider, except: %i[index]
   before_action :set_page, only: :index
 
   layout "subject"
@@ -21,14 +20,9 @@ class OIDC::ProvidersController < ApplicationController
   def show
     add_breadcrumb(t("breadcrumbs.settings"), edit_settings_path)
     add_breadcrumb(t("oidc.providers.index.title"), profile_oidc_providers_path)
-    add_breadcrumb(@provider.issuer)
+    page = OIDC::ProviderPage::Show.start(user: current_user, id: params.expect(:id))
+    add_breadcrumb(page.provider.issuer)
 
-    render_page OIDC::ProviderPage::Show.start(user: current_user, provider: @provider), view: OIDC::Providers::ShowView
-  end
-
-  private
-
-  def find_provider
-    @provider = OIDC::Provider.find(params.expect(:id))
+    render_page page, view: OIDC::Providers::ShowView
   end
 end

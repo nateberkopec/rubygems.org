@@ -10,6 +10,6 @@ class Api::V1::OIDC::ProvidersController < Api::BaseController
   end
 
   def show
-    render_json_payload ApiPayloadPage::Record.start(record: OIDC::Provider.find(params.expect(:id)))
+    render_json_payload ApiPayloadPage::Lookup.start(scope: OIDC::Provider.all, id: params.expect(:id))
   end
 end

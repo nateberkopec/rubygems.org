@@ -5,6 +5,14 @@ module ApiPayloadPage
     fetch(:body) { |record:| record.as_json }
   end
 
+  class Lookup < ViewGraph
+    fetch(:body) { |scope:, **conditions| scope.find_by!(conditions).as_json }
+  end
+
+  class Profile < ViewGraph
+    fetch(:body) { |slug:| User.find_by_slug!(slug).as_json }
+  end
+
   class Collection < ViewGraph
     fetch(:body) { |scope:| scope.as_json }
   end
