@@ -46,9 +46,7 @@ class Organizations::Onboarding::UsersControllerTest < ActionDispatch::Integrati
 
       assert_response :ok
 
-      creator_invite = @controller.view_assigns["approved_invites"].find { |i| i.user == @user }
-
-      assert_equal "owner", creator_invite.role
+      assert_select "aside li", text: /#{Regexp.escape(@user.handle)}\s+Owner/
     end
 
     should "render the list of users to invite" do

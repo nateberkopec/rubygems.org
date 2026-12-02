@@ -11,7 +11,6 @@ class Organizations::Onboarding::BaseController < ApplicationController
 
   def find_or_initialize_onboarding
     @organization_onboarding = OrganizationOnboarding
-      .includes(invites: :user)
       .where.not(status: :completed)
       .find_or_initialize_by(created_by: Current.user)
   end
@@ -21,13 +20,11 @@ class Organizations::Onboarding::BaseController < ApplicationController
     add_breadcrumb "Create Org"
   end
 
-  def approved_invites
-    owner = OrganizationInvite.new(user: @organization_onboarding.created_by, role: :owner)
-    @approved_invites ||= @organization_onboarding.approved_invites.prepend(owner)
-  end
-  helper_method :approved_invites
-
   private
+
+  def render_onboarding(graph = OnboardingPage, template: action_name, status: :ok)
+    render_page graph.start(form: @organization_onboarding, creator: current_user), template:, status:
+  end
 
   def organizations_enabled?
     FeatureFlag.enabled?(FeatureFlag::ORGANIZATIONS, current_user)

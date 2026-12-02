@@ -2,13 +2,14 @@
 
 class Organizations::Onboarding::UsersController < Organizations::Onboarding::BaseController
   def edit
+    render_onboarding
   end
 
   def update
     if @organization_onboarding.update(onboarding_user_params)
       redirect_to organization_onboarding_confirm_path
     else
-      render :edit, status: :unprocessable_content
+      render_onboarding template: :edit, status: :unprocessable_content
     end
   end
 

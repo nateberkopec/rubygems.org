@@ -2,13 +2,14 @@
 
 class Organizations::Onboarding::NameController < Organizations::Onboarding::BaseController
   def new
+    render_onboarding
   end
 
   def create
     if @organization_onboarding.update(onboarding_name_params)
       redirect_to organization_onboarding_gems_path
     else
-      render :new, status: :unprocessable_content
+      render_onboarding template: :new, status: :unprocessable_content
     end
   end
 

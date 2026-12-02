@@ -68,8 +68,8 @@ class OrganizationOnboarding < ApplicationRecord
     Rubygem.where(id: rubygems).all
   end
 
-  def approved_invites
-    invites.includes(:user).select { |invite| invite.user.present? && invite.role.present? }
+  def approved_invites(rows = invites.includes(:user))
+    rows.select { |invite| invite.user.present? && invite.role.present? }
   end
 
   def rubygems=(value)

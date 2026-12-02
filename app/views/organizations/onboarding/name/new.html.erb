@@ -1,7 +1,7 @@
 <% @title = "Create an Organization" %>
 
 <% content_for :aside do %>
-  <%= render "organizations/onboarding/summary", current_step: 1 %>
+  <%= render "organizations/onboarding/summary", page:, current_step: 1 %>
 <% end %>
 
 <%= render "organizations/onboarding/progress", current_step: 1 %>
@@ -16,8 +16,8 @@
   This name will be used as the URL for your Organization's page and will eventually become its namespace.
 </p>
 
-<%= form_with(model: @organization_onboarding, url: organization_onboarding_name_path, method: :post, data: { controller: "onboarding-name", testid: "organization_name.form" }) do |form| %>
-  <% if @organization_onboarding.errors.any? %>
+<%= form_with(model: page.form, url: organization_onboarding_name_path, method: :post, data: { controller: "onboarding-name", testid: "organization_name.form" }) do |form| %>
+  <% if page.form.errors.any? %>
     <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
       <div class="flex">
         <div class="flex-shrink-0">
@@ -27,11 +27,11 @@
         </div>
         <div class="ml-3">
           <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
-            <%= pluralize(@organization_onboarding.errors.count, "error") %> prohibited this organization from being saved:
+            <%= pluralize(page.form.errors.count, "error") %> prohibited this organization from being saved:
           </h3>
           <div class="mt-2 text-sm text-red-700 dark:text-red-300">
             <ul class="list-disc pl-5 space-y-1">
-              <% @organization_onboarding.errors.full_messages.each do |message| %>
+              <% page.form.errors.full_messages.each do |message| %>
                 <li><%= message %></li>
               <% end %>
             </ul>

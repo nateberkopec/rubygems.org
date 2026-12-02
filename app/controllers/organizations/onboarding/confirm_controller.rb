@@ -2,6 +2,7 @@
 
 class Organizations::Onboarding::ConfirmController < Organizations::Onboarding::BaseController
   def edit
+    render_onboarding
   end
 
   def update
@@ -11,6 +12,6 @@ class Organizations::Onboarding::ConfirmController < Organizations::Onboarding::
     redirect_to organization_path(@organization_onboarding.organization)
   rescue ActiveRecord::ActiveRecordError
     flash.now[:error] = "Onboarding error: #{@organization_onboarding.error}"
-    render :edit, status: :unprocessable_content
+    render_onboarding template: :edit, status: :unprocessable_content
   end
 end

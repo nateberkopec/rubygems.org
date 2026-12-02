@@ -1,17 +1,17 @@
 <% @title = "Create an Organization" %>
 
 <% content_for :aside do %>
-  <%= render "organizations/onboarding/summary", current_step: 2 %>
+  <%= render "organizations/onboarding/summary", page:, current_step: 2 %>
 <% end %>
 
 <%= render "organizations/onboarding/progress", current_step: 2 %>
 
 <h2 class="text-h4 mb-10">Add gems to your Org</h2>
 
-<%= form_with(model: @organization_onboarding, url: organization_onboarding_gems_path, method: :patch, data: { controller: "onboarding-gems counter" }) do |form| %>
+<%= form_with(model: page.form, url: organization_onboarding_gems_path, method: :patch, data: { controller: "onboarding-gems counter" }) do |form| %>
   <div class="border border-neutral-700 dark:border-neutral-300 rounded-lg" data-controller="checkbox-select-all">
     <div class="flex flex-row p-4 w-full border-b border-neutral-700 dark:border-neutral-300 justify-between items-center">
-      <h3 class="text-b2 font-semibold">Gems<span data-counter-target="counter" class="ml-2 font-light text-neutral-600"><%= @organization_onboarding.rubygems.size %></span></h3>
+      <h3 class="text-b2 font-semibold">Gems<span data-counter-target="counter" class="ml-2 font-light text-neutral-600"><%= page.form.rubygems.size %></span></h3>
       <label class="flex items-center">
         <span class="mr-3">Select all</span>
         <input
@@ -22,7 +22,7 @@
       </label>
     </div>
     <ul class="divide-y divide-neutral-300 dark:divide-neutral-700">
-      <%= form.collection_check_boxes(:rubygems, @organization_onboarding.available_rubygems, :id, :name) do |b| %>
+      <%= form.collection_check_boxes(:rubygems, page.available, :id, :name) do |b| %>
         <%
           data = { counter_target: "checked" }
           data[:checkbox_select_all_target] = "checkbox"
