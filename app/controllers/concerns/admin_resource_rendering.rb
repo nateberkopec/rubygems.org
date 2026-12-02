@@ -14,9 +14,10 @@ module AdminResourceRendering
 
   def render_to_body(...)
     return super unless @resource
-    prepare_record if @record && %w[show edit update new create].include?(action_name)
+    form = is_a?(Avo::ResourcesController) && %w[edit update new create].include?(action_name)
+    prepare_record if @record && (form || action_name == "show")
     @event_page = AdminEventPage.start(events: @records || Array(@record)) if @resource.model_class < Events::Tags
-    return super unless %w[edit update new create].include?(action_name)
+    return super unless form
 
     Current.set(admin_form_options: AdminFormOptions.new(@resource)) { super }
   end
