@@ -130,9 +130,7 @@ class ApplicationController < ActionController::Base
       format.any do
         render plain: t(:this_rubygem_could_not_be_found), status: :not_found
       end
-      format.html do
-        render file: Rails.public_path.join("404.html"), status: :not_found, layout: false, formats: [:html]
-      end
+      format.html { render_not_found_page }
     end
   end
 
@@ -154,11 +152,16 @@ class ApplicationController < ActionController::Base
 
   def render_not_found
     respond_to do |format|
-      format.html { render file: Rails.public_path.join("404.html"), status: :not_found, layout: false }
+      format.html { render_not_found_page }
       format.json { render json: { error: t(:not_found) }, status: :not_found }
       format.yaml { render yaml: { error: t(:not_found) }, status: :not_found }
       format.any(:all) { render plain: t(:not_found), status: :not_found }
     end
+  end
+
+  def render_not_found_page
+    page = StaticFilePage.start(path: Rails.public_path.join("404.html"))
+    render_page(page) { render body: page.body, content_type: :html, status: :not_found }
   end
 
   def render_forbidden(error = nil)
