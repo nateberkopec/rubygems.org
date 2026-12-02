@@ -36,6 +36,7 @@ StatsPage::GemRow.prepend(Module.new do
     case probe
     when :owners then public_send(probe)
     when :query, :cached then Rubygem.find_by!(name:)
+    when :late then StatsPage.start(page: 1).gems
     end
     super()
   end
@@ -43,7 +44,8 @@ end)
 StatsController.before_action { Rubygem.find_by!(name: first_name) if probe == :cached }
 
 { owners: [NoMethodError, "owners"], query: [ViewGraph::RenderGuard::UndeclaredQuery, "Rubygem Load"],
-  cached: [ViewGraph::RenderGuard::UndeclaredQuery, "CACHE Rubygem Load"] }.each do |mode, (type, message)|
+  cached: [ViewGraph::RenderGuard::UndeclaredQuery, "CACHE Rubygem Load"],
+  late: [ViewGraph::RenderGuard::LateStart, "StatsPage started during render"] }.each do |mode, (type, message)|
   probe = mode
   reads = 0
   begin

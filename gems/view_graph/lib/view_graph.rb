@@ -29,6 +29,7 @@ class ViewGraph
   end
 
   def self.start(**inputs)
+    RenderGuard.check_start!(self)
     new(**inputs)
   end
 

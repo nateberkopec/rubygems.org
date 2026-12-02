@@ -12,7 +12,7 @@ class DependenciesController < ApplicationController
     respond_to do |format|
       format.json do
         page = DependencyList.start(rubygem: @rubygem, version: @latest_version)
-        ViewGraph::RenderGuard.check("dependencies/show.json") do
+        render_page(page) do
           render json: { run_html: render_scope(page, "runtime"), dev_html: render_scope(page, "development") }
         end
       end
