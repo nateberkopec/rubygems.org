@@ -16,11 +16,16 @@ end
 
 class Clearance::Session
   def current_user
-    return nil if remember_token.blank?
+    token = remember_token
+    return if token.blank?
     return @current_user if @current_user
-    user = user_from_remember_token(remember_token)
+    return if token == @rejected_remember_token
 
-    @current_user = user if user&.remember_me?
+    user = user_from_remember_token(token)
+    return @current_user = user if user&.remember_me?
+
+    @rejected_remember_token = token
+    nil
   end
 
   def sign_in(user)
