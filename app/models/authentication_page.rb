@@ -10,8 +10,12 @@ module AuthenticationPage
   Totp = Data.define(:account, :seed, :qr)
   Registration = Data.define(:form, :enabled)
   PasswordReset = Data.define(:errors, :compromised)
-  Compromised = Data.define(:email, :mfa)
   Confirmation = Data.define(:email, :confirmed, :binding_id)
+
+  class Compromised < ViewGraph
+    input :email
+    fetch(:mfa) { |user:, **| user.mfa_enabled? }
+  end
 
   class SignIn < ViewGraph
     input :challenge
