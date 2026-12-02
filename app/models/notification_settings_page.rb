@@ -1,10 +1,8 @@
 # frozen_string_literal: true
 
-class NotificationSettingsPage < ViewGraph
+class NotificationSettingsPage < AccountPage
   OwnershipRow = Data.define(:id, :name, :push_notifier?, :owner_notifier?)
   MembershipRow = Data.define(:id, :handle, :push_notifier?)
-
-  fetch(:member?) { |user:| user.memberships.exists? }
 
   fetch :ownerships do |user:|
     user.ownerships.by_indexed_gem_name.preload(:rubygem).strict_loading.map do |ownership|

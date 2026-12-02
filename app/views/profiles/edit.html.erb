@@ -1,7 +1,7 @@
 <% @title = t('.title') %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :profile %>
+  <%= render "dashboards/subject", user: page.user, current: :profile, member: page.member? %>
 <% end %>
 
 <%
@@ -17,14 +17,14 @@
 <h1 class="text-h2 mb-10"><%= t('.title') %></h1>
 
 <%= render CardComponent.new do %>
-  <%= form_for @user, url: { controller: 'profiles', action: 'update' }, html: { class: "flex flex-col gap-6" } do |form| %>
-    <%= error_messages_for(@user) %>
+  <%= form_for page.form, url: { controller: 'profiles', action: 'update' }, html: { class: "flex flex-col gap-6" } do |form| %>
+    <%= error_messages_for(page.form) %>
 
     <div>
       <%= form.label :avatar, class: label_class %>
       <div class="flex items-center gap-4">
-        <%= avatar(160, "profile_avatar", class: "h-20 w-20 rounded-lg object-cover", alt: @user.display_handle) %>
-        <% if @user.public_email? %>
+        <%= avatar(160, "profile_avatar", class: "h-20 w-20 rounded-lg object-cover", alt: page.form.display_handle) %>
+        <% if page.form.public_email? %>
           <%= link_to t('.change_avatar'), 'https://www.gravatar.com', class: link_class %>
         <% else %>
           <p class="<%= note_class %> mt-0"><%= t('.disabled_avatar_html') %></p>
@@ -49,9 +49,9 @@
       </div>
     </div>
 
-    <% if current_user.unconfirmed_email %>
+    <% if page.user.unconfirmed_email %>
       <div>
-        <p class="<%= note_class %> mt-0"><%= t('.email_awaiting_confirmation', unconfirmed_email: current_user.unconfirmed_email) %></p>
+        <p class="<%= note_class %> mt-0"><%= t('.email_awaiting_confirmation', unconfirmed_email: page.user.unconfirmed_email) %></p>
         <%= link_to "Resend confirmation", unconfirmed_email_confirmations_path, method: :patch, class: link_class %>
       </div>
     <% end %>

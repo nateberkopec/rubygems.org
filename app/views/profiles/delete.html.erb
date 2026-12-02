@@ -5,25 +5,25 @@
   <div class="max-w-lg w-full bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-md p-10">
     <h1 class="text-xl font-semibold text-neutral-900 dark:text-white mb-6"><%= t('.title') %></h1>
 
-    <% if @only_owner_gems.any? %>
+    <% if page.sole.any? %>
       <p class="mb-4 text-b3 text-neutral-700 dark:text-neutral-300">
         <%= t '.list_only_owner_html', command_link: link_to('gem owner', 'https://guides.rubygems.org/command-reference/#gem-owner', class: "text-orange-500 hover:underline dark:text-orange-400") %>
       </p>
       <ul id="profile" class="mb-6 flex flex-col gap-3">
-        <%= render partial: 'rubygem', collection: @only_owner_gems, locals: { owners: true } %>
+        <%= render partial: 'rubygem', collection: page.sole, locals: { owners: true } %>
       </ul>
     <% end %>
 
-    <% if @multi_owner_gems.any? %>
+    <% if page.shared.any? %>
       <p class="mb-4 text-b3 text-neutral-700 dark:text-neutral-300"><%= t '.list_multi_owner' %></p>
       <ul class="mb-6 flex flex-col gap-3">
-        <%= render partial: 'rubygem', collection: @multi_owner_gems, locals: { owners: true } %>
+        <%= render partial: 'rubygem', collection: page.shared, locals: { owners: true } %>
       </ul>
     <% end %>
 
     <p class="mb-6 text-b3 text-neutral-700 dark:text-neutral-300"><%= t '.instructions' %></p>
 
-    <%= form_for current_user, url: destroy_profile_path, method: :delete do |form| %>
+    <%= form_for page.user, url: destroy_profile_path, method: :delete do |form| %>
       <div class="mb-8">
         <%= form.label :password, t("activerecord.attributes.user.password"),
           class: "block text-sm font-medium text-neutral-700 dark:text-neutral-300 mb-2" %>

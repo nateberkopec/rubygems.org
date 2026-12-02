@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-class OIDC::ProviderPage < ViewGraph
-  fetch(:member?) { |user:, **| user.memberships.exists? }
-
+class OIDC::ProviderPage < AccountPage
   class Index < self
     Provider = Data.define(:id, :issuer)
 

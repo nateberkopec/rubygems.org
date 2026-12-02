@@ -2,7 +2,7 @@
 <% add_breadcrumb(@title) %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :settings %>
+  <%= render "dashboards/subject", user: page.user, current: :settings, member: page.member? %>
 <% end %>
 
 <%
@@ -22,7 +22,7 @@
   <% end %>
 
   <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
-    <% if @user.mfa_enabled? %>
+    <% if page.user.mfa_enabled? %>
       <section class="py-4">
         <h3 class="<%= c.sub_heading_classes %> pt-8"><%= t(".mfa.level.title") %></h3>
         <p class="<%= note_class %>"><%= t(".mfa.level_html") %></p>
@@ -31,7 +31,7 @@
               class: "my-4 flex flex-col gap-4 sm:flex-row sm:items-end" do %>
           <div class="flex-1">
             <%= label_tag :level, t(".mfa.level.title"), class: "sr-only" %>
-            <%= select_tag :level, options_for_select(@mfa_options, @user.mfa_level), class: field_class %>
+            <%= select_tag :level, options_for_select(page.mfa_options, page.user.mfa_level), class: field_class %>
           </div>
           <%= render ButtonComponent.new(t(".mfa.update"), type: :submit) %>
         <% end %>
@@ -41,30 +41,30 @@
     <section class="py-4">
       <div class="flex items-center gap-3">
         <h3 class="<%= c.sub_heading_classes %>"><%= t(".webauthn_credentials") %></h3>
-        <%= render Settings::MfaStatusBadgeComponent.new(enabled: @user.webauthn_enabled?) %>
+        <%= render Settings::MfaStatusBadgeComponent.new(enabled: page.credentials.any?) %>
       </div>
       <p class="<%= note_class %>"><%= t(".webauthn_credential_note") %></p>
 
-      <% if @user.webauthn_credentials.none? %>
+      <% if page.credentials.none? %>
         <p class="mt-4 text-b3 italic text-neutral-600 dark:text-neutral-400"><%= t(".no_webauthn_credentials") %></p>
       <% else %>
         <ul class="mt-4 divide-y divide-neutral-200 dark:divide-neutral-800 border-y border-neutral-200 dark:border-neutral-800">
-          <%= render @user.webauthn_credentials %>
+          <%= render page.credentials %>
         </ul>
       <% end %>
 
       <div class="pb-4">
-        <%= render "webauthn_credentials/form", webauthn_credential: @webauthn_credential %>
+        <%= render "webauthn_credentials/form", webauthn_credential: page.credential %>
       </div>
     </section>
 
     <section class="py-8 first:pt-0 last:pb-0">
       <div class="flex items-center gap-3">
         <h3 class="<%= c.sub_heading_classes %>"><%= t(".mfa.otp") %></h3>
-        <%= render Settings::MfaStatusBadgeComponent.new(enabled: @user.totp_enabled?) %>
+        <%= render Settings::MfaStatusBadgeComponent.new(enabled: page.user.totp_enabled?) %>
       </div>
 
-      <% if @user.totp_enabled? %>
+      <% if page.user.totp_enabled? %>
         <p class="<%= note_class %>"><%= t(".mfa.enabled_note") %></p>
         <%= form_tag totp_path, method: :delete, id: "mfa-delete",
               class: "mt-4 flex flex-col gap-4 sm:flex-row sm:items-end" do %>
@@ -99,12 +99,12 @@
     <%= c.list_item_to(profile_oidc_pending_trusted_publishers_path) do %>
       <span class="block"><%= t("oidc.pending_trusted_publishers.index.title") %></span>
     <% end %>
-    <% if @user.oidc_api_key_roles.any? %>
+    <% if page.roles? %>
       <%= c.list_item_to(profile_oidc_api_key_roles_path) do %>
         <%= t("oidc.api_key_roles.index.api_key_roles") %>
       <% end %>
     <% end %>
-    <% if @user.ownerships.any? || @user.memberships.confirmed.any? %>
+    <% if page.notifications? %>
       <%= c.list_item_to(notifier_path) do %>
         <%= t("notifiers.show.title") %>
       <% end %>

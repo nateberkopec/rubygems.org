@@ -29,14 +29,14 @@ class ProfilesController < ApplicationController
   end
 
   def edit
-    @user = current_user
     add_breadcrumb(current_user.handle)
+    render_page ProfileEditPage.start(user: current_user, form: current_user)
   end
 
   def update
-    @user = current_user.clone
-    if @user.update(params_user)
-      if @user.saved_change_to_unconfirmed_email?
+    form = current_user.clone
+    if form.update(params_user)
+      if form.saved_change_to_unconfirmed_email?
         email_reset(current_user)
         flash[:notice] = t(".confirmation_mail_sent")
       else
@@ -45,13 +45,12 @@ class ProfilesController < ApplicationController
       redirect_to edit_profile_path
     else
       current_user.reload
-      render :edit
+      render_page ProfileEditPage.start(user: current_user, form:), template: :edit
     end
   end
 
   def delete
-    @only_owner_gems = current_user.only_owner_gems
-    @multi_owner_gems = current_user.rubygems_downloaded.to_a - @only_owner_gems
+    render_page ProfileDeletionPage.start(user: current_user)
   end
 
   def destroy

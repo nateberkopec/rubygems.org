@@ -8,12 +8,13 @@ class SettingsController < ApplicationController
   layout "subject"
 
   def edit
-    @user = current_user
-    @webauthn_credential = WebauthnCredential.new(user: @user)
-    @mfa_options = [
+    user = current_user
+    credential = WebauthnCredential.new(user:)
+    mfa_options = [
       [t(".mfa.level.ui_and_api"), "ui_and_api"],
       [t(".mfa.level.ui_and_gem_signin"), "ui_and_gem_signin"]
     ]
-    @mfa_options.insert(2, [t(".mfa.level.ui_only"), "ui_only"]) if @user.mfa_ui_only?
+    mfa_options.insert(2, [t(".mfa.level.ui_only"), "ui_only"]) if user.mfa_ui_only?
+    render_page AccountSettingsPage.start(user:, credential:, mfa_options:)
   end
 end
