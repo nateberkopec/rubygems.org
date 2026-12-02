@@ -1,33 +1,33 @@
-<% @title = t(".title", name: @rubygem.name) %>
-<% @title_url = rubygem_path(@rubygem.slug) %>
-<% @subtitle = @latest_version&.slug %>
+<% @title = t(".title", name: page.rubygem.name) %>
+<% @title_url = rubygem_path(page.rubygem.slug) %>
+<% @subtitle = page.version&.slug %>
 
-<% if @latest_version %>
+<% if page.version %>
   <% content_for :subject do %>
-    <%= render_gem_sidebar "rubygems/aside", @sidebar %>
+    <%= render_gem_sidebar "rubygems/aside", page %>
   <% end %>
 
   <% content_for :subject_secondary do %>
-    <%= render_gem_sidebar "rubygems/aside_secondary", @sidebar %>
+    <%= render_gem_sidebar "rubygems/aside_secondary", page %>
   <% end %>
 <% end %>
 
 <% section_heading_class = "text-b1 font-semibold text-neutral-900 dark:text-white" %>
 
 <div class="flex flex-col gap-8 pb-16 lg:pt-10 text-neutral-800 dark:text-neutral-200">
-  <% if @versions.load.size.zero? %>
+  <% if page.versions.empty? %>
     <%= render AlertComponent.new(style: :notice) do %>
       <%= t(".not_hosted_notice") %>
     <% end %>
   <% else %>
     <div class="versions">
       <h3 class="<%= section_heading_class %> mb-4" data-testid="versions-count">
-        <%= t(".versions_since", count: @versions.total_count, since: nice_date_for(@oldest_version_date)) %>
+        <%= t(".versions_since", count: page.versions.total_count, since: nice_date_for(page.oldest_date)) %>
       </h3>
       <ol data-testid="gem-versions" class="flex flex-col gap-3">
-        <%= render partial: "versions/grouped_versions", locals: { versions: @versions } %>
+        <%= render partial: "versions/grouped_versions", locals: { versions: page.versions, advisories: page.advisories } %>
       </ol>
-      <%= paginate @versions, theme: "hammy" %>
+      <%= paginate page.versions, theme: "hammy" %>
     </div>
   <% end %>
 </div>

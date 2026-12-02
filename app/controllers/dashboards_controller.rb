@@ -16,8 +16,8 @@ class DashboardsController < ApplicationController
         render_page DashboardPage.start(user: current_user)
       end
       format.atom do
-        @versions = Version.subscribed_to_by(api_or_logged_in_user).published.limit(Gemcutter::DEFAULT_PAGINATION)
-        render "versions/feed"
+        scope = Version.subscribed_to_by(api_or_logged_in_user).published.limit(Gemcutter::DEFAULT_PAGINATION)
+        render_page VersionFeedPage.start(scope:, title: "Rubygems | Latest Gems"), template: "versions/feed"
       end
     end
   end

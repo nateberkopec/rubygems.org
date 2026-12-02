@@ -7,14 +7,20 @@ class VersionsController < ApplicationController
 
   def index
     set_page
-    @latest_version      = @rubygem.most_recent_version
-    start_gem_sidebar if @latest_version && request.format.html?
-    @oldest_version_date = @rubygem.versions.oldest_authored_at
-    @versions = @rubygem.versions.by_display_order.page(@page).per(Gemcutter::VERSIONS_PER_PAGE)
-    @advisories = @rubygem.advisories.visible.to_a
-    if @latest_version
-      add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
-      add_breadcrumb t("breadcrumbs.versions")
+    return if performed?
+    respond_to do |format|
+      format.atom do
+        scope = @rubygem.versions.by_display_order.page(@page).per(Gemcutter::VERSIONS_PER_PAGE)
+        render_page VersionFeedPage.start(scope:, title: "Rubygems | Latest Versions for #{@rubygem.name}"), template: "versions/feed"
+      end
+      format.html do
+        version = @rubygem.most_recent_version
+        if version
+          add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
+          add_breadcrumb t("breadcrumbs.versions")
+        end
+        render_page VersionsIndexPage.start(rubygem: @rubygem, version:, user: current_user, number: @page)
+      end
     end
     set_surrogate_key "gem/#{@rubygem.name}/versions"
     cache_expiry_headers(expiry: 60, fastly_expiry: 60) if cacheable_request?

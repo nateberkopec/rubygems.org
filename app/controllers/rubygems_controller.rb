@@ -20,8 +20,8 @@ class RubygemsController < ApplicationController
         render_page GemDirectoryPage.start(scope: Rubygem.letter(@letter).page(@page))
       end
       format.atom do
-        @versions = Version.published.limit(Gemcutter::DEFAULT_PAGINATION)
-        render "versions/feed"
+        scope = Version.published.limit(Gemcutter::DEFAULT_PAGINATION)
+        render_page VersionFeedPage.start(scope:, title: "Rubygems | Latest Gems"), template: "versions/feed"
       end
     end
     set_surrogate_key "gems/index"

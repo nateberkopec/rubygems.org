@@ -6,7 +6,9 @@ PageSlice = Data.define(:records, :current_page, :limit_value, :total_count, :mo
   delegate :each, :size, :empty?, to: :records
 
   def self.from(scope, &block)
-    records = scope.load.map(&block).freeze
+    records = scope.to_a
+    records.map!(&block) if block
+    records.freeze
     new(records, scope.current_page, scope.limit_value, scope.total_count, scope.model.model_name)
   end
 

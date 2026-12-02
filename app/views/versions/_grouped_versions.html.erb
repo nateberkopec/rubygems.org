@@ -20,7 +20,7 @@
 
           <ol class="<%= platform_versions_class %>">
             <% platform_versions.each do |version| %>
-              <% advisory_warning = version_advisory_warning(@advisories, version) %>
+              <% advisory_warning = version_advisory_warning(advisories, version) %>
               <li class="<%= row_class %>">
                 <% if version.ruby_abi.present? %>
                   <%= link_to rubygem_version_path(version.rubygem.slug, version.slug), class: version_link_class do %>
