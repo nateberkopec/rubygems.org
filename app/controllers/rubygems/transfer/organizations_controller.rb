@@ -6,18 +6,17 @@ class Rubygems::Transfer::OrganizationsController < Rubygems::Transfer::BaseCont
   layout "onboarding"
 
   def new
-    @organizations = current_user.organizations
+    render_transfer GemTransferPage::Organizations
   end
 
   def create
-    @organizations = current_user.organizations
-    @organization = @organizations.find_by(handle: organization_params[:rubygem_transfer][:organization])
+    @organization = current_user.organizations.find_by(handle: organization_params[:rubygem_transfer][:organization])
 
     @rubygem_transfer.organization = @organization
     if @rubygem_transfer.save
       redirect_to rubygems_transfer_rubygems_path
     else
-      render :new, status: :unprocessable_content
+      render_transfer GemTransferPage::Organizations, template: :new, status: :unprocessable_content
     end
   end
 

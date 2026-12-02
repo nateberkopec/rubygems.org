@@ -3,14 +3,15 @@
 class Rubygems::Transfer::RubygemsController < Rubygems::Transfer::BaseController
   layout "onboarding"
 
-  def show
+  def edit
+    render_transfer GemTransferPage::Gems
   end
 
   def update
     if @rubygem_transfer.update(rubygem_transfer_params)
       redirect_to users_transfer_rubygems_path
     else
-      render :edit, status: :unprocessable_content
+      render_transfer GemTransferPage::Gems, template: :edit, status: :unprocessable_content
     end
   end
 

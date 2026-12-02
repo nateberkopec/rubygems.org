@@ -6,6 +6,7 @@ class Rubygems::Transfer::ConfirmationsController < Rubygems::Transfer::BaseCont
 
   def edit
     authorize @rubygem_transfer.organization, :add_gem?
+    render_transfer
   end
 
   def update
@@ -19,7 +20,7 @@ class Rubygems::Transfer::ConfirmationsController < Rubygems::Transfer::BaseCont
     redirect_to organization_path(@rubygem_transfer.organization.handle)
   rescue ActiveRecord::ActiveRecordError
     flash[:error] = "Onboarding error: #{@rubygem_transfer.error}"
-    render :edit, status: :unprocessable_content
+    render_transfer template: :edit, status: :unprocessable_content
   end
 
   private

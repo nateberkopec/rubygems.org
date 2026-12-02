@@ -10,9 +10,14 @@ class Rubygems::Transfer::BaseController < ApplicationController
 
   def find_or_initialize_transfer
     @rubygem_transfer = RubygemTransfer
-      .includes(invites: :user)
       .where.not(status: :completed)
       .find_or_initialize_by(created_by: Current.user)
+  end
+
+  private
+
+  def render_transfer(graph = GemTransferPage, template: action_name, status: :ok)
+    render_page graph.start(transfer: @rubygem_transfer, user: current_user), template:, status:
   end
 
   def set_breadcrumbs

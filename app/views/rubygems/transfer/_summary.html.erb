@@ -14,7 +14,7 @@
   <div class="mt-4">
     <p class="flex justify-between">
       <span class="font-semibold">Handle</span>
-      <span class="text-neutral-700 dark:text-neutral-300 ml-2"><%= @rubygem_transfer.organization&.handle %></span>
+      <span class="text-neutral-700 dark:text-neutral-300 ml-2"><%= page.handle %></span>
     </p>
   </div>
 </div>
@@ -24,15 +24,15 @@
   <div class="flex justify-between items-center">
     <h3 class="text-b1 text-neutral-900 dark:text-white">
       Gems
-      <span class="text-neutral-600 font-light ml-1"><%= @rubygem_transfer.selected_rubygems.size %></span>
+      <span class="text-neutral-600 font-light ml-1"><%= page.selected_names.size %></span>
     </h3>
     <% if current_step > 2 %>
       <%= link_to "edit", rubygems_transfer_rubygems_path, class: "text-orange-500" %>
     <% end %>
   </div>
   <ul class="mt-4">
-    <% @rubygem_transfer.selected_rubygems.each do |rubygem| %>
-      <li class="mt-2 text-neutral-800 dark:text-neutral-200"><%= rubygem.name %></li>
+    <% page.selected_names.each do |name| %>
+      <li class="mt-2 text-neutral-800 dark:text-neutral-200"><%= name %></li>
     <% end %>
   </ul>
 </div>
@@ -42,14 +42,14 @@
   <div class="flex justify-between items-center">
     <h3 class="text-b1 text-neutral-900 dark:text-white">
       People
-      <span class="text-neutral-600 font-light ml-1"><%= @rubygem_transfer.approved_invites.size %></span>
+      <span class="text-neutral-600 font-light ml-1"><%= page.approved.size %></span>
     </h3>
     <% if current_step > 2 %>
       <%= link_to "edit", users_transfer_rubygems_path, class: "text-orange-500" %>
     <% end %>
   </div>
   <ul class="mt-2 items-center space-y-4">
-    <% @rubygem_transfer.approved_invites.each do |invite| %>
+    <% page.approved.each do |invite| %>
       <% user = invite.user %>
       <li class="flex flex-row w-full justify-between">
         <span class="flex flex-row items-center">
