@@ -13,18 +13,18 @@ class Api::V1::OIDC::RubygemTrustedPublishersController < Api::BaseController
   before_action :set_trusted_publisher_type, only: %i[create]
 
   def index
-    render json: @rubygem.oidc_rubygem_trusted_publishers.strict_loading.includes(:trusted_publisher)
+    render_json_payload ApiPayloadPage::Collection.start(scope: @rubygem.oidc_rubygem_trusted_publishers.strict_loading.includes(:trusted_publisher))
   end
 
   def show
-    render json: @rubygem_trusted_publisher
+    render_json_payload ApiPayloadPage::Record.start(record: @rubygem_trusted_publisher)
   end
 
   def create
     trusted_publisher = @rubygem.oidc_rubygem_trusted_publishers.build(create_params)
 
     if trusted_publisher.save
-      render json: trusted_publisher, status: :created
+      render_json_payload ApiPayloadPage::Record.start(record: trusted_publisher), status: :created
     else
       render json: { errors: trusted_publisher.errors, status: :unprocessable_content }, status: :unprocessable_content
     end

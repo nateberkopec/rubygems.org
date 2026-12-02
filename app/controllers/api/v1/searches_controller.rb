@@ -10,16 +10,11 @@ class Api::V1::SearchesController < Api::BaseController
               SearchQuerySanitizer::MalformedQueryError, with: :render_invalid_query
 
   def show
-    @rubygems = ElasticSearcher.new(query_params, page: @page).api_search
-    respond_to do |format|
-      format.json { render json: @rubygems }
-      format.yaml { render yaml: @rubygems }
-    end
+    render_payload ApiPayloadPage::Search.start(searcher: ElasticSearcher.new(query_params, page: @page))
   end
 
   def autocomplete
-    results = ElasticSearcher.new(query_params, page: @page).suggestions
-    render json: results
+    render_json_payload ApiPayloadPage::Suggestions.start(searcher: ElasticSearcher.new(query_params, page: @page))
   end
 
   private

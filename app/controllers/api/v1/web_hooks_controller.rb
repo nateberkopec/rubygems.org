@@ -8,10 +8,7 @@ class Api::V1::WebHooksController < Api::BaseController
 
   def index
     authorize WebHook
-    respond_to do |format|
-      format.json { render json: @api_key.user.all_hooks }
-      format.yaml { render yaml: @api_key.user.all_hooks }
-    end
+    render_payload ApiPayloadPage::WebHooks.start(user: @api_key.user)
   end
 
   def create

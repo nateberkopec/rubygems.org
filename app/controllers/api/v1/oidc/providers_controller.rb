@@ -6,10 +6,10 @@ class Api::V1::OIDC::ProvidersController < Api::BaseController
   before_action :verify_user_api_key
 
   def index
-    render json: OIDC::Provider.all
+    render_json_payload ApiPayloadPage::Collection.start(scope: OIDC::Provider.all)
   end
 
   def show
-    render json: OIDC::Provider.find(params.expect(:id))
+    render_json_payload ApiPayloadPage::Record.start(record: OIDC::Provider.find(params.expect(:id)))
   end
 end

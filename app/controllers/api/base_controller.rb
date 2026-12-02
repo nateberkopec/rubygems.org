@@ -12,6 +12,10 @@ class Api::BaseController < ApplicationController
 
   private
 
+  def render_json_payload(plan, **options)
+    render_page(plan) { |page| render json: page.body, **options }
+  end
+
   def render_payload(plan)
     render_page plan do |page|
       respond_to do |format|

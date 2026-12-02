@@ -21,6 +21,18 @@ module ApiPayloadPage
     end
   end
 
+  class WebHooks < ViewGraph
+    fetch(:body) { |user:| user.all_hooks.as_json }
+  end
+
+  class Search < ViewGraph
+    fetch(:body) { |searcher:| searcher.api_search }
+  end
+
+  class Suggestions < ViewGraph
+    fetch(:body) { |searcher:| searcher.suggestions }
+  end
+
   class Owners < ViewGraph
     fetch :body do |gem:|
       gem.ownerships.includes(:user).map { |ownership| ownership.user.payload.merge("role" => ownership.role) }
