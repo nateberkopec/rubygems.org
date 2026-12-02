@@ -1,30 +1,30 @@
-<% @title = @rubygem.name %>
+<% @title = page.rubygem.name %>
 
 <% content_for :head do %>
   <meta name="robots" content="noindex" />
 <% end %>
 
 <% content_for :subject do %>
-  <%= render_gem_sidebar "rubygems/aside_yanked", @sidebar %>
+  <%= render_gem_sidebar "rubygems/aside_yanked", page %>
 <% end %>
 
 <% content_for :subject_secondary do %>
-  <%= render_gem_sidebar "rubygems/aside_yanked_secondary", @sidebar %>
+  <%= render_gem_sidebar "rubygems/aside_yanked_secondary", page %>
 <% end %>
 
 <div class="flex flex-col gap-8 pb-16 lg:pt-10 text-neutral-800 dark:text-neutral-200">
   <div>
     <%= render AlertComponent.new(style: :alert) do %>
-      <% if @rubygem.pushable? %>
+      <% if page.pushable? %>
         <%= t ".not_hosted_notice" %>
       <% else %>
-        <%= t(".reserved_namespace_html", count: @rubygem.protected_days) %>
+        <%= t(".reserved_namespace_html", count: page.rubygem.protected_days) %>
       <% end %>
     <% end %>
-    <%= unsubscribe_link(@rubygem, @sidebar.subscribed?) %>
+    <%= unsubscribe_link(page.rubygem, page.subscribed?) %>
   </div>
 
-  <% unless @rubygem.pushable? %>
-    <%= render partial: "rubygems/release_info", locals: { latest_version: @latest_version, rubygem: @rubygem } %>
+  <% unless page.pushable? %>
+    <%= render partial: "rubygems/release_info", locals: { page: } %>
   <% end %>
 </div>

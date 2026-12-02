@@ -6,7 +6,6 @@ class RubygemsController < ApplicationController
   before_action :show_reserved_gem, only: %i[show security_events]
   before_action :find_rubygem, only: %i[show security_events]
   before_action :latest_version, only: %i[show security_events]
-  before_action :start_gem_sidebar, only: :show
   before_action :set_page, only: :index
   before_action :redirect_to_signin, unless: :signed_in?, only: %i[security_events]
 
@@ -29,16 +28,14 @@ class RubygemsController < ApplicationController
   end
 
   def show
-    @versions = @rubygem.public_versions_with_extra_version
-    @advisories = @rubygem.advisories.visible.to_a
-    if @versions.to_a.any?
-      @previous_version, @next_version = @latest_version.previous_and_next_in_display_order
+    page = GemDetailPage.start(rubygem: @rubygem, version: @latest_version, user: current_user, locked: false)
+    if page.versions.any?
       add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
       add_breadcrumb t("breadcrumbs.latest_version", version: @latest_version.display_id)
-      render "show"
+      render_page page
     else
       add_breadcrumb @rubygem.name
-      render "show_yanked"
+      render_page page, template: "show_yanked"
     end
     set_surrogate_key "gem/#{@rubygem.name}"
     cache_expiry_headers(expiry: 60, fastly_expiry: 60) if cacheable_request?

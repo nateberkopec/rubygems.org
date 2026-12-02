@@ -27,19 +27,11 @@ class VersionsController < ApplicationController
   end
 
   def show
-    @latest_version  = @rubygem.find_version_by_slug!(params[:id])
-    @versions        = @rubygem.public_versions_with_extra_version(@latest_version)
-    start_gem_sidebar
-    @previous_version, @next_version = @latest_version.previous_and_next_in_display_order
-    @advisories = @rubygem.advisories.visible.to_a
-    @on_version_page = true
+    version = @rubygem.find_version_by_slug!(params[:id])
+    page = GemDetailPage.start(rubygem: @rubygem, version:, user: current_user, locked: true)
     add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
-    if @latest_version == @rubygem.most_recent_version
-      add_breadcrumb t("breadcrumbs.latest_version", version: @latest_version.display_id)
-    else
-      add_breadcrumb @latest_version.display_id
-    end
-    render "rubygems/show"
+    add_breadcrumb(page.latest? ? t("breadcrumbs.latest_version", version: version.display_id) : version.display_id)
+    render_page page, template: "rubygems/show"
     set_surrogate_key "gem/#{@rubygem.name}"
     cache_expiry_headers(expiry: 60, fastly_expiry: 60) if cacheable_request?
   end

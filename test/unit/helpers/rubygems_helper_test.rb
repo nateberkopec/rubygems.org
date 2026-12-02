@@ -50,14 +50,14 @@ class RubygemsHelperTest < ActionView::TestCase
     rubygem.stubs(:versions_count).returns 6
     rubygem.stubs(:yanked_versions?).returns false
 
-    assert show_all_versions_link?(rubygem)
+    assert GemDetailPage.show_all_versions?(rubygem, rubygem.versions_count)
     rubygem.stubs(:versions_count).returns 1
     rubygem.stubs(:yanked_versions?).returns false
 
-    refute show_all_versions_link?(rubygem)
+    refute GemDetailPage.show_all_versions?(rubygem, rubygem.versions_count)
     rubygem.stubs(:yanked_versions?).returns true
 
-    assert show_all_versions_link?(rubygem)
+    assert GemDetailPage.show_all_versions?(rubygem, rubygem.versions_count)
   end
 
   should "show a nice formatted date" do
