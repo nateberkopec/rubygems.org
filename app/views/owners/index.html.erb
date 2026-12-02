@@ -1,23 +1,23 @@
-<% @title = @rubygem.name %>
-<% @subtitle = t(".info", gem: @rubygem.name) %>
+<% @title = page.rubygem.name %>
+<% @subtitle = t(".info", gem: page.rubygem.name) %>
 <% @roles = Ownership.roles.map { |k,_| [Ownership.human_attribute_name("role.#{k}"), k] } %>
 
-<% add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug) %>
+<% add_breadcrumb page.rubygem.name, rubygem_path(page.rubygem.slug) %>
 <% add_breadcrumb t(".title") %>
 
-<h1 class="text-h2 mb-2"><%= @rubygem.name %></h1>
+<h1 class="text-h2 mb-2"><%= page.rubygem.name %></h1>
 <p class="text-b2 text-neutral-700 dark:text-neutral-300 mb-10"><%= @subtitle %></p>
 
 <%= render CardComponent.new do |c| %>
   <%= c.head(class: "border-b border-neutral-200 dark:border-neutral-800") do %>
-    <%= c.section_title t(".title"), icon: "gems", count: @ownerships.size %>
+    <%= c.section_title t(".title"), icon: "gems", count: page.ownerships.size %>
   <% end %>
 
   <div class="my-8">
-    <%= render "owners_table" %>
+    <%= render "owners_table", page: %>
   </div>
 
-  <% if can_add_owner?(@rubygem) %>
+  <% if page.add? %>
     <%
       label_class = "block text-b4 font-semibold text-neutral-800 dark:text-neutral-200 mb-2"
       field_class = "block w-full rounded border border-neutral-300 dark:border-neutral-600 " \

@@ -3,8 +3,8 @@
   cell_class  = "block md:table-cell py-2 md:py-4 pr-4 align-middle " \
                 "before:content-[attr(data-title)] before:block before:text-c4 before:font-semibold " \
                 "before:uppercase before:tracking-wide before:text-neutral-500 md:before:content-none"
-  can_modify_or_remove  = can_modify_or_remove_owners?(@rubygem)
-  confirmed_ownership_count = @ownerships.count(&:confirmed?)
+  can_modify_or_remove  = page.modify? || page.remove?
+  confirmed_ownership_count = page.ownerships.count(&:confirmed?)
 %>
 
 <div class="overflow-x-auto">
@@ -23,11 +23,11 @@
       </tr>
     </thead>
     <tbody class="md:divide-y md:divide-neutral-200 md:dark:divide-neutral-800">
-      <% @ownerships.each do |ownership| %>
+      <% page.ownerships.each do |ownership| %>
         <tr class="block md:table-row border-b border-neutral-200 py-4 dark:border-neutral-800 md:border-0 md:py-0">
           <td data-title="Name" class="<%= cell_class %> font-medium">
             <%= link_to(ownership.owner_name, profile_path(ownership.user.display_id), class: "text-orange-500 hover:underline dark:text-orange-400") %>
-            <% if ownership.user == current_user %>
+            <% if ownership.user == page.user %>
               <span class="text-b4 text-neutral-500">(<%= t("owners.index.current_user_badge") %>)</span>
             <% end %>
           </td>
@@ -52,17 +52,17 @@
           <% if can_modify_or_remove %>
             <td class="block py-2 align-middle md:table-cell md:py-4">
               <div class="flex flex-wrap gap-2">
-                <% if can_modify_owners?(@rubygem) %>
+                <% if page.modify? %>
                   <%= render ButtonComponent.new(
                     t("edit"),
-                    edit_rubygem_owner_path(@rubygem.name, ownership.user.display_id),
+                    edit_rubygem_owner_path(page.rubygem.name, ownership.user.display_id),
                     color: :secondary,
-                    disabled: ownership.user == current_user) %>
+                    disabled: ownership.user == page.user) %>
                 <% end %>
-                <% if can_remove_owners?(@rubygem) && (ownership.unconfirmed? || confirmed_ownership_count > 1) %>
-                  <% if ownership.user == current_user %>
+                <% if page.remove? && (ownership.unconfirmed? || confirmed_ownership_count > 1) %>
+                  <% if ownership.user == page.user %>
                     <div data-controller="confirm-remove-self"
-                         data-confirm-remove-self-username-value="<%= current_user.display_id %>">
+                         data-confirm-remove-self-username-value="<%= page.user.display_id %>">
                       <%= render ButtonComponent.new(
                         t("remove"),
                         color: :red,
@@ -78,7 +78,7 @@
                           </p>
                           <label class="block text-b3 mb-2 text-neutral-900 dark:text-white"
                                  for="username_confirm_<%= ownership.id %>">
-                            <%= t("owners.index.remove_self_dialog.confirm_label", username: current_user.display_id) %>
+                            <%= t("owners.index.remove_self_dialog.confirm_label", username: page.user.display_id) %>
                           </label>
                           <input id="username_confirm_<%= ownership.id %>"
                                  type="text"
@@ -95,7 +95,7 @@
                               data: { action: "confirm-remove-self#close" }) %>
                             <%= render ButtonComponent.new(
                               t("owners.index.remove_self_dialog.submit"),
-                              rubygem_owner_path(@rubygem.slug, ownership.user.display_id),
+                              rubygem_owner_path(page.rubygem.slug, ownership.user.display_id),
                               method: "delete",
                               disabled: true,
                               data: { "confirm-remove-self-target": "submitButton" },
@@ -108,7 +108,7 @@
                   <% else %>
                     <%= render ButtonComponent.new(
                       t("remove"),
-                      rubygem_owner_path(@rubygem.slug, ownership.user.display_id),
+                      rubygem_owner_path(page.rubygem.slug, ownership.user.display_id),
                       method: "delete",
                       data: { confirm: t("owners.index.confirm_remove") },
                       color: :red) %>

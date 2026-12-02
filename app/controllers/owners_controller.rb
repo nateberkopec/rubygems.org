@@ -35,12 +35,11 @@ class OwnersController < ApplicationController
   end
 
   def index
-    authorize @rubygem, :show_unconfirmed_ownerships?
-
-    @ownerships = @rubygem.ownerships_including_unconfirmed.includes(:user, :authorizer)
+    render_index
   end
 
   def edit
+    render_page GemOwnersPage::Edit.start(rubygem: @rubygem, ownership: @ownership)
   end
 
   def create
@@ -116,9 +115,13 @@ class OwnersController < ApplicationController
   end
 
   def index_with_error(msg, status)
-    @ownerships = @rubygem.ownerships_including_unconfirmed.includes(:user, :authorizer)
     flash.now[:alert] = msg
-    render :index, status: status
+    render_index(status:)
+  end
+
+  def render_index(status: :ok)
+    authorize @rubygem, :show_unconfirmed_ownerships?
+    render_page GemOwnersPage.start(rubygem: @rubygem, user: current_user, policy: policy(@rubygem)), template: :index, status:
   end
 
   def verify_mfa_requirement
