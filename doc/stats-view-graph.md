@@ -8,10 +8,10 @@ The controller starts the graph and passes one read-only object to the template:
 
 ```ruby
 stats = StatsPage.start(page: page_number)
-RenderQueryGuard.check("stats/index") { render :index, locals: { stats: } }
+ViewGraph::RenderGuard.check("stats/index") { render :index, locals: { stats: } }
 ```
 
-A [`ViewGraph`](../app/models/view_graph.rb) subclass declares its fields. These are the actual declarations for the three totals in [`StatsPage`](../app/models/stats_page.rb):
+A [`ViewGraph`](../gems/view_graph/lib/view_graph.rb) subclass declares its fields. These are the actual declarations for the three totals in [`StatsPage`](../app/models/stats_page.rb):
 
 ```ruby
 fetch(:gems) { Rubygem.total_count }
@@ -40,7 +40,7 @@ Parent values are passed in declaration-list order. A single parent can be a sym
 
 The old graph waited for the leaderboard to return before issuing a separate `MAX`. Its value doesn't depend on the rows; only the **need** for it does. The new leaderboard paginates in a subquery and selects the existing global maximum as an uncorrelated scalar in the outer query. PostgreSQL can calculate it once for a nonempty result, without another round trip. On the empty-page fixture, `EXPLAIN ANALYZE` reports zero executions of the maximum subplan. The scale is still global, not the largest download count on the current page.
 
-[`ViewFetches`](../app/models/view_fetches.rb) runs synchronous AR queries on one executor per AR pool. Giving each ready node a worker avoids nesting `load_async` inside a second scheduler. The pool's configured `max_connections` is the default worker limit. `VIEW_GRAPH_CONNECTIONS=X` can lower it but cannot exceed a finite pool limit. `1` runs the same plan inline. A caller already holding a connection or in a transaction also runs inline. Workers preserve role/shard, prevent writes, and return connections after each node. They don't reserve connections for unready nodes.
+[`ViewGraph::Fetches`](../gems/view_graph/lib/view_graph/fetches.rb) runs synchronous AR queries on one executor per AR pool. Giving each ready node a worker avoids nesting `load_async` inside a second scheduler. The pool's configured `max_connections` is the default worker limit. `VIEW_GRAPH_CONNECTIONS=X` can lower it but cannot exceed a finite pool limit. `1` runs the same plan inline. A caller already holding a connection or in a transaction also runs inline. Workers preserve role/shard, prevent writes, and return connections after each node. They don't reserve connections for unready nodes.
 
 ## Single-client measurements
 

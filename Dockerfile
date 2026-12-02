@@ -52,6 +52,7 @@ ARG BUNDLE_WITH=""
 
 # Install application gems
 COPY Gemfile* .ruby-version /app/
+COPY gems/view_graph /app/gems/view_graph
 RUN --mount=type=cache,id=bld-gem-cache,sharing=locked,target=/srv/vendor \
   --mount=type=secret,id=BUNDLE_PACKAGER__DEV,env=BUNDLE_PACKAGER__DEV \
   <<BASH

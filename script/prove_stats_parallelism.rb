@@ -25,7 +25,7 @@ transform = lambda do |sql, _|
 end
 
 render_gate = Concurrent::Event.new
-RenderQueryGuard.singleton_class.prepend(Module.new do
+ViewGraph::RenderGuard.singleton_class.prepend(Module.new do
   define_method(:check) do |template, &render|
     raise "Timed out holding ERB" unless render_gate.wait(10)
     super(template, &render)

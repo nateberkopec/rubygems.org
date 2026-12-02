@@ -6,6 +6,6 @@ class StatsController < ApplicationController
   def index
     stats = StatsPage.start(page: @page || Gemcutter::DEFAULT_PAGE)
     add_breadcrumb t(".title")
-    RenderQueryGuard.check("stats/index") { render :index, locals: { stats: } }
+    ViewGraph::RenderGuard.check("stats/index") { render :index, locals: { stats: } }
   end
 end

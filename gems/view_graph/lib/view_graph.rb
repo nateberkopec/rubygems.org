@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+require "rails"
+require "active_record"
+require "concurrent"
+
 class ViewGraph
   class_attribute :sources, instance_accessor: false, default: {}.freeze
 
@@ -28,10 +32,15 @@ class ViewGraph
 
   def initialize(**inputs)
     @inputs = inputs.freeze
-    plan = ViewFetches.new
+    plan = Fetches.new
     @nodes = self.class.sources.each_with_object({}) do |(name, (parents, loader)), nodes|
       nodes[name] = plan.fetch(after: nodes.fetch_values(*parents)) { |*values| loader.call(*values, **inputs) }
     end.freeze
     freeze
   end
 end
+
+require_relative "view_graph/executors"
+require_relative "view_graph/fetches"
+require_relative "view_graph/render_guard"
+require_relative "view_graph/rendering"

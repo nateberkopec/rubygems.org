@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class RenderQueryGuard
+class ViewGraph::RenderGuard
   class UndeclaredQuery < StandardError; end
 
   def self.check(template, &render)

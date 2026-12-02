@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
+  include ViewGraph::Rendering
   include Clearance::Authentication
   include Pundit::Authorization
   include ApplicationMultifactorMethods
@@ -86,12 +87,6 @@ class ApplicationController < ActionController::Base
   helper_method :add_breadcrumb
 
   protected
-
-  def render_page(page, template: action_name, view: nil, **options)
-    RenderQueryGuard.check("#{controller_path}/#{template}") do
-      view ? render(view.new(page:), **options) : render(template, locals: { page: }, **options)
-    end
-  end
 
   def http_basic_authentication_options_valid?(**options)
     options[:password].present? && options[:name].present?

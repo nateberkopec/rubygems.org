@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-class ViewFetches
+class ViewGraph::Fetches
   def initialize
     @role = ActiveRecord::Base.current_role
     @shard = ActiveRecord::Base.current_shard
     @pool = ActiveRecord::Base.connection_pool
     pinned = @pool.active_connection? || @pool.with_connection(&:transaction_open?)
-    @executor = pinned ? :immediate : Rails.configuration.x.view_graph_executor.call(@pool)
+    @executor = pinned ? :immediate : ViewGraph::Executors.for(@pool)
   end
 
   def fetch(after:)
