@@ -2,6 +2,7 @@
 
 class Current < ActiveSupport::CurrentAttributes
   attribute :admin_action_page, :admin_form_options
+  attribute :component_preview_page
   attribute :request
   attribute :user
   # The ApiKey that authenticated this request, if any.
