@@ -1,13 +1,13 @@
-<% if @error_msg %>
+<% if page.result.error %>
   <%= render AlertComponent.new(style: :error) do %>
-    <%= @error_msg %>
+    <%= page.result.error %>
   <% end %>
 <% end %>
 
 <%= render CardComponent.new do |c| %>
   <%= c.head(divide: true) do %>
     <h1 class="text-h2 mb-10">
-      <%= t(".title") %>; <span class="text-orange-500 italic"> "<%= params[:query] %>"</span>
+      <%= t(".title") %>; <span class="text-orange-500 italic"> "<%= page.query %>"</span>
     </h1>
   <% end %>
 
@@ -15,14 +15,14 @@
     <%= link_to t("advanced_search"), advanced_search_path, class: "text-sm text-orange-500 hover:underline" %>
   </div>
 
-  <% if @yanked_filter %>
-    <% @subtitle = t('.subtitle_html', query: params[:query]) %>
+  <% if page.result.gems && page.yanked_filter %>
+    <% @subtitle = t('.subtitle_html', query: page.query) %>
 
-    <% if @yanked_gem.present? %>
-      <%= link_to rubygem_path(@yanked_gem.slug), class: "flex flex-col w-full px-4 py-4 rounded-md hover:bg-orange-50 dark:hover:bg-orange-950 border-b border-neutral-200 dark:border-neutral-800 group no-underline" do %>
+    <% if page.yanked_gem.present? %>
+      <%= link_to rubygem_path(page.yanked_gem.slug), class: "flex flex-col w-full px-4 py-4 rounded-md hover:bg-orange-50 dark:hover:bg-orange-950 border-b border-neutral-200 dark:border-neutral-800 group no-underline" do %>
         <div class="flex flex-row w-full items-center">
           <h2 class="text-b1 font-semibold text-neutral-900 dark:text-white group-hover:text-orange-500 transition-colors">
-            <%= @yanked_gem.name %>
+            <%= page.yanked_gem.name %>
           </h2>
           <span class="ml-2 px-2 py-0.5 text-xs bg-red-500 text-white rounded-sm"><%= t('searches.advanced.yanked') %></span>
         </div>
@@ -30,18 +30,18 @@
       <% end %>
     <% end %>
   <% else %>
-    <% if @gems %>
-      <% @subtitle = t('.subtitle_html', :query => params[:query]) %>
+    <% if page.result.gems %>
+      <% @subtitle = t('.subtitle_html', :query => page.query) %>
 
       <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <p class="text-xs text-neutral-500 uppercase tracking-wide"><%= page_entries_info(@gems, :entry_name => 'gem') %></p>
-        <%= render GemSortComponent.new(current: @gem_sort, options: @gem_sort_options) if @gems.present? %>
+        <p class="text-xs text-neutral-500 uppercase tracking-wide"><%= page_entries_info(page.result.gems, :entry_name => 'gem') %></p>
+        <%= render GemSortComponent.new(current: page.sort, options: page.sort_options) if page.result.gems.present? %>
       </header>
 
-      <%= render partial: 'aggregations', locals: { gems: @gems } %>
+      <%= render partial: 'aggregations', locals: { page: } %>
 
-      <% suggestions = es_suggestions(@gems) %>
-      <% if suggestions %>
+      <% suggestions = page.result.suggestions %>
+      <% if suggestions.present? %>
         <div data-testid="search-suggestions" class="p-4 mb-6 rounded-md border border-yellow-400 bg-yellow-50 dark:bg-yellow-950 text-yellow-800 dark:text-yellow-200 text-b3">
           <%= t(".suggestion") %>
           <%= to_sentence(suggestions.map { |term|
@@ -51,11 +51,11 @@
         </div>
       <% end %>
 
-      <% if @gems.present? %>
-        <% @gems.each do |rubygem| %>
+      <% if page.result.gems.present? %>
+        <% page.result.gems.each do |rubygem| %>
           <%= render RubygemComponent.new(rubygem:) %>
         <% end %>
-        <%= paginate @gems, theme: "hammy" %>
+        <%= paginate page.result.gems, theme: "hammy" %>
       <% end %>
 
     <% end %>
