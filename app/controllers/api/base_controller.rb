@@ -52,13 +52,10 @@ class Api::BaseController < ApplicationController
     render plain: prompt_text, status: :unauthorized
   end
 
-  def response_with_mfa_warning(message)
-    if @api_key&.mfa_recommended_not_yet_enabled?
-      +message << "\n\n" << t("multifactor_auths.api.mfa_recommended_not_yet_enabled").chomp
-    elsif @api_key&.mfa_recommended_weak_level_enabled?
-      +message << "\n\n" << t("multifactor_auths.api.mfa_recommended_weak_level_enabled").chomp
-    else
-      message
+  def render_mfa_message(message, status: :ok, negotiated: false)
+    render_page ApiMessagePage.start(message:, api_key: @api_key) do |page|
+      body = page.warning ? "#{page.message}\n\n#{t(page.warning).chomp}" : page.message
+      negotiated ? render_forbidden(body) : render(plain: body, status:)
     end
   end
 

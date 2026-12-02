@@ -45,14 +45,7 @@ class Api::V1::OIDC::TrustedPublisherController < Api::BaseController
       OIDC::TokenExchange.create!(provider: @provider, jti: @jwt[:jti])
     end
 
-    render json: {
-      rubygems_api_key: key,
-      name: api_key.name,
-      scopes: api_key.scopes,
-      gem: api_key.rubygem,
-      owner: @asserted_owner&.handle,
-      expires_at: api_key.expires_at
-    }.compact, status: :created
+    render_json_payload IssuedKeyPage.for(api_key, key:, owner: @asserted_owner&.handle), status: :created
   end
 
   private

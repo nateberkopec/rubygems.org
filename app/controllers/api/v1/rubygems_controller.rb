@@ -44,8 +44,8 @@ class Api::V1::RubygemsController < Api::BaseController
     gemcutter = Pusher.new(@api_key, gem_body, request:, attestations:)
     gemcutter.process
     track_gem_push(gemcutter)
-    render plain: response_with_mfa_warning(gemcutter.message), status: gemcutter.code
-  rescue Pundit::NotAuthorizedError
+    render_mfa_message gemcutter.message, status: gemcutter.code
+  rescue Pundit::NotAuthorizedError, ViewGraph::RenderGuard::UndeclaredQuery
     raise # allow rescue_from in base_controller to handle this
   rescue StandardError => e
     Rails.error.report(e, handled: true)

@@ -63,13 +63,7 @@ class Api::V1::OIDC::ApiKeyRolesController < Api::BaseController
       Mailer.api_key_created(api_key.id).deliver_later
     end
 
-    render json: {
-      rubygems_api_key: key,
-      name: api_key.name,
-      scopes: api_key.scopes,
-      gem: api_key.rubygem,
-      expires_at: api_key.expires_at
-    }.compact, status: :created
+    render_json_payload IssuedKeyPage.for(api_key, key:), status: :created
   end
 
   private

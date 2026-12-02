@@ -18,11 +18,11 @@ class Api::V1::OwnersController < Api::BaseController
 
     if ownership.save
       OwnersMailer.ownership_confirmation(ownership).deliver_later
-      render plain: response_with_mfa_warning("#{owner.display_handle} was added as an unconfirmed owner. " \
-                                              "Ownership access will be enabled after the user clicks on the " \
-                                              "confirmation mail sent to their email.")
+      render_mfa_message "#{owner.display_handle} was added as an unconfirmed owner. " \
+                         "Ownership access will be enabled after the user clicks on the " \
+                         "confirmation mail sent to their email."
     else
-      render plain: response_with_mfa_warning(ownership.errors.full_messages.to_sentence), status: :unprocessable_content
+      render_mfa_message ownership.errors.full_messages.to_sentence, status: :unprocessable_content
     end
   end
 
@@ -37,9 +37,9 @@ class Api::V1::OwnersController < Api::BaseController
     end
 
     if ownership.update(ownership_params)
-      render plain: response_with_mfa_warning("Owner updated successfully.")
+      render_mfa_message "Owner updated successfully."
     else
-      render plain: response_with_mfa_warning(ownership.errors.full_messages.to_sentence), status: :unprocessable_content
+      render_mfa_message ownership.errors.full_messages.to_sentence, status: :unprocessable_content
     end
   end
 
@@ -50,9 +50,9 @@ class Api::V1::OwnersController < Api::BaseController
 
     if ownership.safe_destroy
       OwnersMailer.owner_removed(ownership.user_id, @api_key.user.id, ownership.rubygem_id).deliver_later
-      render plain: response_with_mfa_warning("Owner removed successfully.")
+      render_mfa_message "Owner removed successfully."
     else
-      render plain: response_with_mfa_warning("Unable to remove owner."), status: :forbidden
+      render_mfa_message "Unable to remove owner.", status: :forbidden
     end
   end
 
@@ -64,7 +64,7 @@ class Api::V1::OwnersController < Api::BaseController
   protected
 
   def render_not_found
-    render plain: response_with_mfa_warning("Owner could not be found."), status: :not_found
+    render_mfa_message "Owner could not be found.", status: :not_found
   end
 
   def email_param
