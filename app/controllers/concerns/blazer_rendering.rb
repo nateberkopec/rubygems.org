@@ -9,6 +9,14 @@ module BlazerRendering
       super
     end
 
+    def schema
+      @schema = BlazerPage::Schema.start(source: @data_source).rows
+    end
+
+    def tables
+      render_page(BlazerPage::Tables.start(source: @data_source)) { |page| render json: page.rows }
+    end
+
     def home
       page = BlazerPage::Home.start(user: blazer_user, filter: params[:filter], limit: 1000)
       @queries, @more = page.queries

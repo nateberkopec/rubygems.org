@@ -13,7 +13,7 @@ module BlazerPage
                scope.active.order(:name).limit(limit)
              end.to_a
       visible = rows.reject { |row| row.name.start_with?("#") && row.creator&.id != user&.id }
-      listings = visible.map { |row| BlazerPage.listing(row, user).merge(vars: row.variables.join(", ")) }
+      listings = visible.map { |row| BlazerPage.listing(row, user).merge(vars: row.variables.join(", "), to_param: row.to_param) }
       [listings, limit && rows.size >= limit]
     end
   end
@@ -21,12 +21,20 @@ module BlazerPage
   class Home < Directory
     fetch :dashboards do |user:, filter:, **|
       next [] if filter
-      Blazer::Dashboard.includes(:creator).order(:name).map { |row| BlazerPage.listing(row, user).merge(dashboard: true) }
+      Blazer::Dashboard.includes(:creator).order(:name).map { |row| BlazerPage.listing(row, user).merge(to_param: row.to_param, dashboard: true) }
     end
   end
 
   def self.listing(row, user)
-    { id: row.id, name: row.name, creator: user && row.creator == user ? "You" : row.creator&.public_send(Blazer.user_name), to_param: row.to_param }
+    { id: row.id, name: row.name, creator: user && row.creator == user ? "You" : row.creator&.public_send(Blazer.user_name) }
+  end
+
+  class Schema < ViewGraph
+    fetch(:rows, connection: false) { |source:| source.schema }
+  end
+
+  class Tables < ViewGraph
+    fetch(:rows, connection: false) { |source:| source.tables }
   end
 
   class QueryForm < ViewGraph
