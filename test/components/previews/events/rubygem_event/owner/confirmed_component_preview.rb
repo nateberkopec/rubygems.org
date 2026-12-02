@@ -9,8 +9,6 @@ class Events::RubygemEvent::Owner::ConfirmedComponentPreview < Lookbook::Preview
       owner_gid: user.to_gid.to_s,
       actor_gid: user.to_gid.to_s
     })
-    render Events::RubygemEvent::Owner::ConfirmedComponent.new(
-      event:
-    )
+    render Events::RubygemEvent::Owner::ConfirmedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

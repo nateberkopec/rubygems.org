@@ -3,6 +3,7 @@
 class Events::TableDetailsComponent < ApplicationComponent
   extend PropInitializer::Properties
 
+  prop :links
   prop :event, reader: :public
   delegate :additional, :rubygem, to: :event
 
@@ -39,9 +40,7 @@ class Events::TableDetailsComponent < ApplicationComponent
     end
   end
 
-  def load_gid(gid, only: [])
-    gid&.find(only:)
-  rescue ActiveRecord::RecordNotFound
-    nil
+  def load_gid(gid, only:)
+    @links.fetch(only)[gid.model_id] if gid && gid.model_name == only.name
   end
 end

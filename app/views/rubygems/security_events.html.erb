@@ -1,14 +1,14 @@
-<% @title = @rubygem.name %>
-<% @title_url = rubygem_path(@rubygem.slug) %>
-<% @subtitle = @latest_version&.slug %>
+<% @title = page.rubygem.name %>
+<% @title_url = rubygem_path(page.rubygem.slug) %>
+<% @subtitle = page.version&.slug %>
 
-<% if @latest_version %>
+<% if page.version %>
   <% content_for :subject do %>
-    <%= render_gem_sidebar "rubygems/aside", @sidebar %>
+    <%= render_gem_sidebar "rubygems/aside", page %>
   <% end %>
 
   <% content_for :subject_secondary do %>
-    <%= render_gem_sidebar "rubygems/aside_secondary", @sidebar %>
+    <%= render_gem_sidebar "rubygems/aside_secondary", page %>
   <% end %>
 <% end %>
 
@@ -16,9 +16,9 @@
   <div>
     <h1 class="text-h4 font-semibold text-neutral-900 dark:text-white"><%= t(".title") %></h1>
     <p class="text-b2 mt-2">
-      <%= t(".description_html", gem: link_to(@rubygem.name, rubygem_path(@rubygem.slug), class: "text-orange-500 hover:text-orange-600")) %>
+      <%= t(".description_html", gem: link_to(page.rubygem.name, rubygem_path(page.rubygem.slug), class: "text-orange-500 hover:text-orange-600")) %>
     </p>
   </div>
 
-  <%= render Events::TableComponent.new(security_events: @security_events) %>
+  <%= render Events::TableComponent.new(security_events: page.events, links: page.event_links) %>
 </div>

@@ -9,8 +9,6 @@ class Events::RubygemEvent::Owner::RemovedComponentPreview < Lookbook::Preview
       owner_gid: user.to_gid.to_s,
       actor_gid: user.to_gid.to_s
     })
-    render Events::RubygemEvent::Owner::RemovedComponent.new(
-      event:
-    )
+    render Events::RubygemEvent::Owner::RemovedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

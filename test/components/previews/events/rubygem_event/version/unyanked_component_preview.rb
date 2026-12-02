@@ -11,9 +11,7 @@ class Events::RubygemEvent::Version::UnyankedComponentPreview < Lookbook::Previe
 
       version_gid:
     })
-    render Events::RubygemEvent::Version::UnyankedComponent.new(
-      event:
-    )
+    render Events::RubygemEvent::Version::UnyankedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 
   def without_version_gid(**)

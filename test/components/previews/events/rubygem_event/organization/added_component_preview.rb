@@ -6,6 +6,6 @@ class Events::RubygemEvent::Organization::AddedComponentPreview < Lookbook::Prev
                                organization: organization.handle, organization_gid: organization.to_gid,
       added_by: user.display_handle, actor_gid: user.to_gid
                              })
-    render Events::RubygemEvent::Organization::AddedComponent.new(event:)
+    render Events::RubygemEvent::Organization::AddedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

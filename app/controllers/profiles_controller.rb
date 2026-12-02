@@ -60,8 +60,7 @@ class ProfilesController < ApplicationController
   end
 
   def security_events
-    @security_events = current_user.events.order(id: :desc).page(params[:page]).per(50)
-    render Profiles::SecurityEventsView.new(security_events: @security_events)
+    render_page SecurityEventsPage.start(user: current_user, number: params[:page]), view: Profiles::SecurityEventsView
   end
 
   private

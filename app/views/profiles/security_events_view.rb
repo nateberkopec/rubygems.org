@@ -7,7 +7,7 @@ class Profiles::SecurityEventsView < ApplicationView
   include Phlex::Rails::Helpers::TimeTag
   include Phlex::Rails::Helpers::LinkTo
 
-  prop :security_events, reader: :public
+  prop :page
 
   def view_template
     title_content
@@ -17,7 +17,7 @@ class Profiles::SecurityEventsView < ApplicationView
         t(".description_html")
       end
 
-      render Events::TableComponent.new(security_events: security_events)
+      render Events::TableComponent.new(security_events: @page.events)
     end
   end
 

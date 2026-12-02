@@ -10,6 +10,6 @@ class Events::RubygemEvent::Version::YankedComponentPreview < Lookbook::Preview
     additional[:yanked_by] ||= "Yanker"
 
     event = FactoryBot.build(:events_rubygem_event, rubygem:, tag: Events::RubygemEvent::VERSION_YANKED, additional:)
-    render Events::RubygemEvent::Version::YankedComponent.new(event:)
+    render Events::RubygemEvent::Version::YankedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

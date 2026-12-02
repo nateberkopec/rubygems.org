@@ -11,7 +11,7 @@ class Events::RubygemEvent::Owner::AddedComponentPreview < Lookbook::Preview
       authorizer:,
       actor_gid: user.to_gid.to_s
     })
-    render Events::RubygemEvent::Owner::AddedComponent.new(event:)
+    render Events::RubygemEvent::Owner::AddedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 
   # @param owner text
@@ -25,7 +25,7 @@ class Events::RubygemEvent::Owner::AddedComponentPreview < Lookbook::Preview
       owner_gid: user.to_gid.to_s,
       authorizer:
     })
-    render Events::RubygemEvent::Owner::AddedComponent.new(event:)
+    render Events::RubygemEvent::Owner::AddedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 
   # @param owner text
@@ -36,6 +36,6 @@ class Events::RubygemEvent::Owner::AddedComponentPreview < Lookbook::Preview
       owner_gid: user.to_gid.to_s,
       actor_gid: user.to_gid.to_s
     })
-    render Events::RubygemEvent::Owner::AddedComponent.new(event:)
+    render Events::RubygemEvent::Owner::AddedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

@@ -10,6 +10,6 @@ class Events::RubygemEvent::Version::PushedComponentPreview < Lookbook::Preview
     additional[:pushed_by] ||= "Pusher"
 
     event = FactoryBot.build(:events_rubygem_event, rubygem:, tag: Events::RubygemEvent::VERSION_PUSHED, additional:)
-    render Events::RubygemEvent::Version::PushedComponent.new(event:)
+    render Events::RubygemEvent::Version::PushedComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

@@ -11,6 +11,6 @@ class Events::RubygemEvent::Version::YankForbiddenComponentPreview < Lookbook::P
     additional[:yanked_by] ||= "Yanker"
 
     event = FactoryBot.build(:events_rubygem_event, rubygem:, tag: Events::RubygemEvent::VERSION_YANK_FORBIDDEN, additional:)
-    render Events::RubygemEvent::Version::YankForbiddenComponent.new(event:)
+    render Events::RubygemEvent::Version::YankForbiddenComponent.new(event:, links: SecurityEventLinks.for([event]))
   end
 end

@@ -27,9 +27,8 @@ class Events::RubygemEvent::OwnerComponentTest < ComponentTest
 
   test "owner added with a deleted user" do
     user = create(:user, handle: "Owner")
-    preview("events/rubygem_event/owner/added", user:) do
-      user.destroy!
-    end
+    user.destroy!
+    preview("events/rubygem_event/owner/added", user:)
 
     assert_text "New owner added:"
     assert_text "Authorized by:"

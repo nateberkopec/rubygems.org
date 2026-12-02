@@ -43,10 +43,9 @@ class RubygemsController < ApplicationController
 
   def security_events
     authorize @rubygem, :show_events?
-    start_gem_sidebar if @latest_version
-    @security_events = @rubygem.events.order(id: :desc).page(params[:page]).per(50)
     add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
     add_breadcrumb t(".title")
+    render_page SecurityEventsPage::ForGem.start(rubygem: @rubygem, version: @latest_version, user: current_user, number: params[:page])
   end
 
   def explore

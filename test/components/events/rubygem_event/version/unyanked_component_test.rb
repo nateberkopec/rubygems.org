@@ -17,9 +17,8 @@ class Events::RubygemEvent::Version::UnyankedComponentTest < ComponentTest
     assert_text "#{version.rubygem.name} (#{version.number})"
     refute_link
 
-    preview rubygem: version.rubygem, number: version.number, platform: version.platform do
-      version.destroy!
-    end
+    version.destroy!
+    preview rubygem: version.rubygem, number: version.number, platform: version.platform, version_gid: version.to_gid
 
     assert_text "Version:"
     assert_text "#{version.rubygem.name} (#{version.number})"

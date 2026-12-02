@@ -9,6 +9,7 @@ class Events::TableComponent < ApplicationComponent
 
   register_value_helper :current_user
 
+  prop :links
   prop :security_events, reader: :public
 
   TH = "py-2 px-3 text-b4 font-semibold text-neutral-900 dark:text-white align-bottom"
@@ -70,7 +71,7 @@ class Events::TableComponent < ApplicationComponent
     component_name = "#{event.class.name}::#{Events::Tag.const_name(event.tag)}Component"
     component = component_name.safe_constantize
     return if component.blank?
-    render component.new(event:)
+    render component.new(event:, links: @links)
   end
 
   def additional_info(event)
@@ -94,7 +95,7 @@ class Events::TableComponent < ApplicationComponent
   end
 
   def show_additional_info?(event)
-    return true if event.has_attribute?(:user_id) && event.user == current_user
+    return true if event.has_attribute?(:user_id) && current_user && event.user_id == current_user.id
     return true if event.additional.has_attribute?("actor_gid") && event.additional.actor_gid == current_user&.to_gid
 
     false
