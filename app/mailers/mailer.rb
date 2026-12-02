@@ -40,8 +40,8 @@ class Mailer < ApplicationMailer
   end
 
   def notifiers_changed(user_id)
-    @user = User.find(user_id)
-    @page = MailPage::Notifications.start(user: @user)
+    @page = MailPage::Notifications.start(user_id:)
+    @user = @page.user
 
     mail to: @user.email,
          subject: I18n.t("mailer.notifiers_changed.subject", host: Gemcutter::HOST_DISPLAY,
@@ -49,8 +49,9 @@ class Mailer < ApplicationMailer
   end
 
   def gem_pushed(pushed_by, version_id, notified_user_id)
-    @version = Version.find(version_id)
-    notified_user = User.find(notified_user_id)
+    page = MailPage::Release.start(version_id:, user_id: notified_user_id)
+    @version = page.version
+    notified_user = page.user
     @pushed_by_user = pushed_by
 
     mail to: notified_user.email,
@@ -72,14 +73,14 @@ class Mailer < ApplicationMailer
   end
 
   def webauthn_credential_created(webauthn_credential_id)
-    @webauthn_credential = WebauthnCredential.find(webauthn_credential_id)
+    @webauthn_credential = MailPage::Credential.start(id: webauthn_credential_id).credential
 
     mail to: @webauthn_credential.user.email,
       subject: I18n.t("mailer.webauthn_credential_created.subject", host: Gemcutter::HOST_DISPLAY)
   end
 
   def webauthn_credential_removed(user_id, nickname, deleted_at)
-    @user = User.find(user_id)
+    @user = MailPage::Recipient.start(user_id:).user
     @nickname = nickname
     @deleted_at = deleted_at
 
@@ -88,7 +89,7 @@ class Mailer < ApplicationMailer
   end
 
   def totp_enabled(user_id, enabled_at)
-    @user = User.find(user_id)
+    @user = MailPage::Recipient.start(user_id:).user
     @enabled_at = enabled_at
 
     mail to: @user.email,
@@ -96,7 +97,7 @@ class Mailer < ApplicationMailer
   end
 
   def totp_disabled(user_id, disabled_at)
-    @user = User.find(user_id)
+    @user = MailPage::Recipient.start(user_id:).user
     @disabled_at = disabled_at
 
     mail to: @user.email,
@@ -104,9 +105,10 @@ class Mailer < ApplicationMailer
   end
 
   def gem_yanked(yanked_by_user_id, version_id, notified_user_id)
-    @version        = Version.find(version_id)
-    notified_user   = User.find(notified_user_id)
-    @yanked_by_user = User.find(yanked_by_user_id)
+    page = MailPage::Yank.start(version_id:, user_id: notified_user_id, actor_id: yanked_by_user_id)
+    @version = page.version
+    notified_user = page.user
+    @yanked_by_user = page.actor
 
     mail to: notified_user.email,
          subject: I18n.t("mailer.gem_yanked.subject", gem: @version.to_title, host: Gemcutter::HOST_DISPLAY)
@@ -120,8 +122,7 @@ class Mailer < ApplicationMailer
   end
 
   def api_key_created(api_key_id)
-    @api_key = ApiKey.find(api_key_id)
-    @page = MailPage::Key.start(key: @api_key)
+    @api_key = MailPage::Key.start(key_id: api_key_id).key
 
     mail to: @api_key.user.email,
       subject: I18n.t("mail.api_key_created.subject", default: "New API key created for rubygems.org")
@@ -129,7 +130,7 @@ class Mailer < ApplicationMailer
 
   def api_key_revoked(user_id, api_key_name, enabled_scopes, commit_url)
     @commit_url = commit_url
-    @user = User.find(user_id)
+    @user = MailPage::Recipient.start(user_id:).user
     @api_key_name = api_key_name
     @enabled_scopes = enabled_scopes
     mail to: @user.email,

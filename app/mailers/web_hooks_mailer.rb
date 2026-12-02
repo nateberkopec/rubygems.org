@@ -2,8 +2,9 @@
 
 class WebHooksMailer < ApplicationMailer
   def webhook_deleted(user_id, rubygem_id, url, failure_count)
-    @user = User.find(user_id)
-    @rubygem = Rubygem.find(rubygem_id) if rubygem_id
+    page = MailPage::DeletedHook.start(user_id:, rubygem_id:)
+    @user = page.user
+    @rubygem = page.rubygem
     @url = url
     @failure_count = failure_count
 
@@ -15,10 +16,13 @@ class WebHooksMailer < ApplicationMailer
   end
 
   def webhook_disabled(web_hook)
+    page = MailPage::DisabledHook.start(hook: web_hook)
+    @user = page.user
+    @rubygem = page.rubygem
     @web_hook = web_hook
-    @delete_command = "gem install gemcutter && gem webhook#{" #{web_hook.rubygem.name}" unless web_hook.global?} --remove '#{web_hook.url}'"
+    @delete_command = "gem install gemcutter && gem webhook#{" #{@rubygem.name}" unless web_hook.global?} --remove '#{web_hook.url}'"
 
-    mail to: web_hook.user.email,
+    mail to: @user.email,
          subject: t("mailer.web_hook_disabled.subject", host: Gemcutter::HOST_DISPLAY) do |format|
            format.html
            format.text

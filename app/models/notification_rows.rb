@@ -7,13 +7,13 @@ module NotificationRows
   MembershipRow = Data.define(:id, :handle, :push_notifier?)
 
   included do
-    fetch :ownerships do |user:|
+    fetch :ownerships, after: :user do |user, **|
       user.ownerships.by_indexed_gem_name.preload(:rubygem).strict_loading.map do |ownership|
         OwnershipRow.new(ownership.id, ownership.rubygem.name, ownership.push_notifier?, ownership.owner_notifier?)
       end.freeze
     end
 
-    fetch :memberships do |user:|
+    fetch :memberships, after: :user do |user, **|
       user.memberships.confirmed.by_organization_handle.preload(:organization).strict_loading.map do |membership|
         MembershipRow.new(membership.id, membership.organization.handle, membership.push_notifier?)
       end.freeze

@@ -18,9 +18,9 @@
           Scope: <strong><%= @api_key.scopes.to_sentence %></strong>
           <br>
           Created at: <strong><%= @api_key.created_at.to_formatted_s(:rfc822) %></strong>
-          <% if @page.role %>
+          <% if @api_key.oidc_api_key_role %>
             <br>
-            <%= ApiKey.human_attribute_name(:oidc_api_key_role) %>: <strong><%= link_to(@page.role.name, profile_oidc_api_key_role_url(@page.role.token), target: :_blank) %></strong>
+            <%= ApiKey.human_attribute_name(:oidc_api_key_role) %>: <strong><%= link_to(@api_key.oidc_api_key_role.name, profile_oidc_api_key_role_url(@api_key.oidc_api_key_role.token), target: :_blank) %></strong>
           <% end %>
           <% if @api_key.expires_at.present? %>
             <br>
