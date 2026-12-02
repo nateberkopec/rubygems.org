@@ -7,9 +7,9 @@ class Avo::Actions::DeleteUser < Avo::Actions::ApplicationAction
   }
 
   def fields
+    super
     field :keep_gems_published, as: :boolean,
       help: "Skip yanking gems for which a selected user is the only owner. Published versions will remain available without an owner."
-    super
   end
 
   self.message = lambda {

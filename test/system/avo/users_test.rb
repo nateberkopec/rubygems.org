@@ -21,6 +21,8 @@ class Avo::UsersSystemTest < ApplicationSystemTestCase
     within("[role='dialog']") do
       assert_text "delete 2 selected users"
       fill_in "Comment", with: "Deleting users from a malicious campaign"
+
+      assert_unchecked_field "Keep gems published"
       click_button "Delete Users"
     end
 
