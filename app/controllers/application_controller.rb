@@ -141,8 +141,8 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def find_versioned_links
-    @versioned_links = @rubygem.links(@latest_version)
+  def start_gem_sidebar(graph = GemSidebar::Full)
+    @sidebar = graph.start(rubygem: @rubygem, version: @latest_version, user: current_user)
   end
 
   def set_page(max_page = Gemcutter::MAX_PAGES)

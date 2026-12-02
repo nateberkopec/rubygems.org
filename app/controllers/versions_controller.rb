@@ -8,7 +8,7 @@ class VersionsController < ApplicationController
   def index
     set_page
     @latest_version      = @rubygem.most_recent_version
-    @versioned_links     = @rubygem.links(@latest_version) if @latest_version
+    start_gem_sidebar if @latest_version && request.format.html?
     @oldest_version_date = @rubygem.versions.oldest_authored_at
     @versions = @rubygem.versions.by_display_order.page(@page).per(Gemcutter::VERSIONS_PER_PAGE)
     @advisories = @rubygem.advisories.visible.to_a
@@ -23,7 +23,7 @@ class VersionsController < ApplicationController
   def show
     @latest_version  = @rubygem.find_version_by_slug!(params[:id])
     @versions        = @rubygem.public_versions_with_extra_version(@latest_version)
-    @versioned_links = @rubygem.links(@latest_version)
+    start_gem_sidebar
     @previous_version, @next_version = @latest_version.previous_and_next_in_display_order
     @advisories = @rubygem.advisories.visible.to_a
     @on_version_page = true

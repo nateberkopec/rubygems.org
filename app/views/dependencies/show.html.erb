@@ -3,11 +3,11 @@
 <% @subtitle = @latest_version.try(:slug) %>
 
 <% content_for :subject do %>
-  <%= render "rubygems/aside" %>
+  <%= render_gem_sidebar "rubygems/aside", @sidebar %>
 <% end %>
 
 <% content_for :subject_secondary do %>
-  <%= render "rubygems/aside_secondary" %>
+  <%= render_gem_sidebar "rubygems/aside_secondary", @sidebar %>
 <% end %>
 
 <% th_class = "py-2 pr-4 text-b4 font-semibold text-neutral-900 dark:text-white" %>

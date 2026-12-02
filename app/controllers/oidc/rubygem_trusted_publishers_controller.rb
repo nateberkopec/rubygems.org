@@ -7,7 +7,7 @@ class OIDC::RubygemTrustedPublishersController < ApplicationController
   before_action :find_rubygem
   before_action :find_rubygem_trusted_publisher, except: %i[index new create]
   before_action :latest_version, only: %i[index new create]
-  before_action :find_versioned_links, only: %i[index new create]
+  before_action :start_gem_sidebar, only: %i[index new create]
 
   layout "subject"
 

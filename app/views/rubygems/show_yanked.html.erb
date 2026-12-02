@@ -5,11 +5,11 @@
 <% end %>
 
 <% content_for :subject do %>
-  <%= render "rubygems/aside_yanked" %>
+  <%= render_gem_sidebar "rubygems/aside_yanked", @sidebar %>
 <% end %>
 
 <% content_for :subject_secondary do %>
-  <%= render "rubygems/aside_yanked_secondary" %>
+  <%= render_gem_sidebar "rubygems/aside_yanked_secondary", @sidebar %>
 <% end %>
 
 <div class="flex flex-col gap-8 pb-16 lg:pt-10 text-neutral-800 dark:text-neutral-200">
@@ -21,7 +21,7 @@
         <%= t(".reserved_namespace_html", count: @rubygem.protected_days) %>
       <% end %>
     <% end %>
-    <%= unsubscribe_link(@rubygem) %>
+    <%= unsubscribe_link(@rubygem, @sidebar.subscribed?) %>
   </div>
 
   <% unless @rubygem.pushable? %>

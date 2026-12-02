@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 module RubygemsHelper
+  def render_gem_sidebar(partial, sidebar)
+    RenderQueryGuard.check(partial) { render partial, sidebar: }
+  end
+
   ASIDE_LINK_CLASSES = "flex w-fit items-center gap-2 py-1 text-b3 text-neutral-800 dark:text-neutral-200 " \
                        "hover:text-orange-500 dark:hover:text-orange-400"
 
@@ -54,9 +58,9 @@ module RubygemsHelper
     end
   end
 
-  def subscribe_link(rubygem)
+  def subscribe_link(rubygem, subscribed)
     if signed_in?
-      if rubygem.subscribers.find_by_id(current_user.id)
+      if subscribed
         link_to t("rubygems.aside.links.unsubscribe"), rubygem_subscription_path(rubygem.slug),
           class: [:toggler, ASIDE_LINK_CLASSES], id: "unsubscribe",
           method: :delete
@@ -71,9 +75,9 @@ module RubygemsHelper
     end
   end
 
-  def unsubscribe_link(rubygem)
+  def unsubscribe_link(rubygem, subscribed)
     return unless signed_in?
-    style = "t-item--hidden" unless rubygem.subscribers.find_by_id(current_user.id)
+    style = "t-item--hidden" unless subscribed
 
     link_to t("rubygems.aside.links.unsubscribe"), rubygem_subscription_path(rubygem.slug),
       class: [:toggler, ASIDE_LINK_CLASSES, style], id: "unsubscribe",
@@ -119,9 +123,7 @@ module RubygemsHelper
     link_to t("rubygems.aside.links.trusted_publishers"), rubygem_trusted_publishers_path(rubygem.slug), class: ASIDE_LINK_CLASSES
   end
 
-  def oidc_api_key_role_links(rubygem)
-    roles = current_user.oidc_api_key_roles.for_rubygem(rubygem)
-
+  def oidc_api_key_role_links(rubygem, roles)
     links = roles.map do |role|
       link_to(
         t("rubygems.aside.links.oidc.api_key_role.name", name: role.name),
@@ -156,10 +158,6 @@ module RubygemsHelper
 
   def links_to_owners(rubygem)
     rubygem.owners.sort_by(&:id).inject(+"") { |link, owner| link << link_to_user(owner) }.html_safe
-  end
-
-  def links_to_owners_without_mfa(rubygem)
-    rubygem.owners.without_mfa.sort_by(&:id).inject(+"") { |link, owner| link << link_to_user(owner) }.html_safe
   end
 
   def link_to_user(user)

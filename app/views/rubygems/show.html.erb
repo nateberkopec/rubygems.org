@@ -14,11 +14,11 @@
 <% end %>
 
 <% content_for :subject do %>
-  <%= render "rubygems/aside" %>
+  <%= render_gem_sidebar "rubygems/aside", @sidebar %>
 <% end %>
 
 <% content_for :subject_secondary do %>
-  <%= render "rubygems/aside_secondary" %>
+  <%= render_gem_sidebar "rubygems/aside_secondary", @sidebar %>
 <% end %>
 
 <% section_heading_class = "text-b1 font-semibold text-neutral-900 dark:text-white" %>

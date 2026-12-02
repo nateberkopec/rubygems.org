@@ -1,13 +1,13 @@
 <% heading_class = "text-b4 font-bold uppercase tracking-wide text-neutral-800 dark:text-neutral-200" %>
-<% if rubygem.owned_by_organization? %>
+<% if sidebar.organization %>
   <div class="flex flex-col gap-2">
     <h3 class="<%= heading_class %>"><%= t "rubygems.release_info.managed_by" %></h3>
-    <%= link_to rubygem.organization.name, organization_path(rubygem.organization), class: "w-fit text-b3 text-neutral-800 dark:text-neutral-200 hover:text-orange-500 dark:hover:text-orange-400" %>
+    <%= link_to sidebar.organization.name, organization_path(sidebar.organization), class: "w-fit text-b3 text-neutral-800 dark:text-neutral-200 hover:text-orange-500 dark:hover:text-orange-400" %>
 
-    <% if rubygem.owners.any? %>
+    <% if sidebar.owners.any? %>
       <h3 class="<%= heading_class %> mt-2"><%= t "rubygems.release_info.outside_contributors" %></h3>
       <ul class="gem__users flex flex-col gap-1">
-        <% rubygem.owners.sort_by(&:id).each do |owner| %>
+        <% sidebar.owners.each do |owner| %>
           <li>
             <%= render "rubygems/owner", owner: owner %>
           </li>
@@ -15,19 +15,19 @@
       </ul>
     <% end %>
   </div>
-<% elsif rubygem.owners.present? %>
+<% elsif sidebar.owners.present? %>
   <div class="flex flex-col gap-2">
     <h3 class="<%= heading_class %>"><%= t "rubygems.release_info.owners_header" %></h3>
     <ul class="gem__users flex flex-col gap-1">
-      <% rubygem.owners.sort_by(&:id).each do |owner| %>
+      <% sidebar.owners.each do |owner| %>
         <li>
           <%= render "rubygems/owner", owner: owner %>
         </li>
       <% end %>
     </ul>
 
-    <% if rubygem.owned_by?(current_user) %>
-      <% if rubygem.owners.without_mfa.present? %>
+    <% if sidebar.show_owner_mfa? %>
+      <% if sidebar.without_mfa.present? %>
         <% if current_user.mfa_disabled? %>
           <span class="gem__users__mfa-text mfa-warn block text-b4 text-yellow-800 dark:text-yellow-500 cursor-pointer">
             <%= t "rubygems.release_info.self_no_mfa_warning_html" %>
@@ -39,7 +39,7 @@
         <div class="gem__users__mfa-disabled t-item--hidden">
           <span class="gem__users__mfa-text mfa-warn t-item--hidden block text-b4 text-yellow-800 dark:text-yellow-500 cursor-pointer"><%= t "rubygems.release_info.not_using_mfa_warning_hide" %></span>
           <div class="gem__users flex flex-wrap gap-1">
-            <%= links_to_owners_without_mfa(rubygem) %>
+            <%= safe_join(sidebar.without_mfa.map { |owner| link_to_user(owner) }) %>
           </div>
         </div>
       <% else %>

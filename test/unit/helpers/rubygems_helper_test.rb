@@ -139,8 +139,11 @@ class RubygemsHelperTest < ActionView::TestCase
           title: u.display_handle
       end.join
 
-      assert_equal expected_links, links_to_owners_without_mfa(rubygem)
-      assert_predicate links_to_owners_without_mfa(rubygem), :html_safe?
+      owners = GemSidebar::Full.start(rubygem:, user: with_mfa, version: nil).without_mfa
+      links = safe_join(owners.map { |owner| link_to_user(owner) })
+
+      assert_equal expected_links, links
+      assert_predicate links, :html_safe?
     end
   end
 
@@ -228,7 +231,7 @@ class RubygemsHelperTest < ActionView::TestCase
       create_link = link_to "OIDC: Create", new_profile_oidc_api_key_role_path(rubygem: rubygem.name, scopes: ["push_rubygem"]),
         class: RubygemsHelper::ASIDE_LINK_CLASSES
 
-      assert_equal safe_join([role_link, create_link]), oidc_api_key_role_links(rubygem)
+      assert_equal safe_join([role_link, create_link]), oidc_api_key_role_links(rubygem, [role])
     end
   end
 

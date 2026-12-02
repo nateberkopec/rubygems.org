@@ -1,18 +1,18 @@
 <% heading_class = "text-b4 font-bold uppercase tracking-wide text-neutral-800 dark:text-neutral-200" %>
 <div class="flex flex-col gap-4 pt-2 lg:pt-10 pb-2 lg:pb-6">
   <div>
-    <h1 class="text-h3 font-semibold break-words text-neutral-900 dark:text-white"><%= @rubygem.name %></h1>
+    <h1 class="text-h3 font-semibold break-words text-neutral-900 dark:text-white"><%= sidebar.rubygem.name %></h1>
     <div class="flex flex-wrap items-center gap-2 mt-1">
-      <%= version_number(@latest_version) %>
-      <% if @latest_version.platformed? %>
-        <span data-testid="version-platform" class="text-b3 text-neutral-700 dark:text-neutral-400"><%= @latest_version.platform %></span>
+      <%= version_number(sidebar.version) %>
+      <% if sidebar.version.platformed? %>
+        <span data-testid="version-platform" class="text-b3 text-neutral-700 dark:text-neutral-400"><%= sidebar.version.platform %></span>
       <% end %>
-      <%= version_date_component(@latest_version) %>
+      <%= version_date_component(sidebar.version) %>
     </div>
   </div>
 
-  <% if @latest_version != @rubygem.most_recent_version %>
-    <%= link_to rubygem_path(@rubygem.slug),
+  <% if !sidebar.latest? %>
+    <%= link_to rubygem_path(sidebar.rubygem.slug),
           class: "flex w-full items-center gap-3 px-4 py-3 h-12 min-h-12 rounded border-2 border-green-500 text-b3 " \
                  "bg-green-500/10 text-green-700 dark:text-green-300 hover:bg-green-500/15 active:bg-green-500/20 " \
                  "dark:hover:bg-green-500/20 dark:active:bg-green-500/30 hover:shadow-md " \
@@ -23,34 +23,34 @@
     <% end %>
   <% end %>
 
-  <%= link_to rubygem_versions_path(@rubygem.slug),
+  <%= link_to rubygem_versions_path(sidebar.rubygem.slug),
         class: "flex w-full items-center px-4 py-3 h-12 min-h-12 rounded border-2 border-green-500 text-b3 " \
                "text-green-700 dark:text-green-300 hover:bg-green-500/5 active:bg-green-500/10 " \
                "dark:hover:bg-green-500/15 dark:active:bg-green-500/25 hover:shadow-md " \
                "transition duration-200 ease-in-out focus:outline-none" do %>
-    <span class="flex-1 text-left"><%= t("rubygems.aside.versions_button", count: @rubygem.versions_count) %></span>
+    <span class="flex-1 text-left"><%= t("rubygems.aside.versions_button", count: sidebar.version_count) %></span>
     <%= icon_tag "arrow-circle-right", size: 6 %>
   <% end %>
 
   <div class="flex flex-col gap-3">
     <div>
       <h2 class="<%= heading_class %>"><%= t("total_downloads") %></h2>
-      <p class="text-h4 font-semibold text-neutral-900 dark:text-white"><%= number_with_delimiter(@rubygem.downloads) %></p>
+      <p class="text-h4 font-semibold text-neutral-900 dark:text-white"><%= number_with_delimiter(sidebar.downloads) %></p>
     </div>
     <div>
       <h2 class="<%= heading_class %>"><%= t("rubygems.aside.downloads_for_this_version") %></h2>
-      <p class="text-b2 font-semibold text-neutral-900 dark:text-white"><%= number_with_delimiter(@latest_version.downloads_count) %></p>
+      <p class="text-b2 font-semibold text-neutral-900 dark:text-white"><%= number_with_delimiter(sidebar.version_downloads) %></p>
     </div>
   </div>
 
-  <% if @rubygem.metadata_mfa_required? %>
+  <% if sidebar.requires_mfa? %>
     <p class="text-b4 text-neutral-800 dark:text-neutral-200"><span class="uppercase font-semibold"><%= t("rubygems.aside.requires_mfa") %></span>: true</p>
   <% end %>
-  <% if @latest_version.rubygems_metadata_mfa_required? %>
+  <% if sidebar.version.rubygems_metadata_mfa_required? %>
     <p class="text-b4 text-neutral-800 dark:text-neutral-200"><span class="uppercase font-semibold"><%= t("rubygems.aside.released_with_mfa") %></span>: true</p>
   <% end %>
 
-  <% if github_data_params = github_params(@rubygem) %>
+  <% if github_data_params = sidebar.github %>
     <%= render partial: "rubygems/github_button", locals: { github_data_params: github_data_params } %>
   <% end %>
 </div>

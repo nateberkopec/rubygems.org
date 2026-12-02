@@ -5,7 +5,7 @@ class DependenciesController < ApplicationController
 
   before_action :find_rubygem, only: [:show]
   before_action :latest_version_by_slug, only: [:show]
-  before_action :find_versioned_links, only: [:show], if: -> { request.format.html? }
+  before_action :start_gem_sidebar, only: [:show], if: -> { request.format.html? }
 
   layout "subject"
 

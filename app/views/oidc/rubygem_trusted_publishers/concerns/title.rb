@@ -16,8 +16,8 @@ module OIDC::RubygemTrustedPublishers::Concerns::Title
     self.title = t(".title")
 
     if gem_versions?
-      content_for(:subject) { raw(view_context.render("rubygems/aside")) } # rubocop:disable Rails/OutputSafety -- trusted Rails partial
-      content_for(:subject_secondary) { raw(view_context.render("rubygems/aside_secondary")) } # rubocop:disable Rails/OutputSafety -- trusted Rails partial
+      content_for(:subject) { raw(view_context.render_gem_sidebar("rubygems/aside", sidebar)) } # rubocop:disable Rails/OutputSafety -- trusted Rails partial
+      content_for(:subject_secondary) { raw(view_context.render_gem_sidebar("rubygems/aside_secondary", sidebar)) } # rubocop:disable Rails/OutputSafety -- trusted Rails partial
     end
 
     div(class: "flex flex-col gap-8 pb-16 lg:pt-10 text-neutral-800 dark:text-neutral-200") do
@@ -35,6 +35,8 @@ module OIDC::RubygemTrustedPublishers::Concerns::Title
 
   # The gem sidebar partials require a latest version; gems without one render
   # without the sidebar, mirroring the gem's other subject pages.
+  def sidebar = view_context.instance_variable_get(:@sidebar)
+
   def gem_versions?
     view_context.instance_variable_get(:@latest_version).present?
   end

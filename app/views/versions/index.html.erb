@@ -4,11 +4,11 @@
 
 <% if @latest_version %>
   <% content_for :subject do %>
-    <%= render "rubygems/aside" %>
+    <%= render_gem_sidebar "rubygems/aside", @sidebar %>
   <% end %>
 
   <% content_for :subject_secondary do %>
-    <%= render "rubygems/aside_secondary" %>
+    <%= render_gem_sidebar "rubygems/aside_secondary", @sidebar %>
   <% end %>
 <% end %>
 
