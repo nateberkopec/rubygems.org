@@ -1,0 +1,17 @@
+<%= render 'good_job/shared/filter', title: t("good_job.shared.navbar.jobs"), filter: page %>
+<%= render 'good_job/shared/chart', chart_data: page.chart %>
+
+<div data-live-poll-region="jobs-table">
+  <%= render 'good_job/jobs/table', jobs: page.records, filter: page %>
+  <% if page.records.present? %>
+    <nav aria-label="<%= t ".job_pagination" %>" class="mt-3">
+      <ul class="pagination">
+        <li class="page-item">
+          <%= link_to(page.to_params(after_scheduled_at: (page.last.scheduled_at || page.last.created_at), after_id: page.last.id), class: "page-link") do %>
+            <%= t ".older_jobs" %> <span aria-hidden="true">&raquo;</span>
+          <% end %>
+        </li>
+      </ul>
+    </nav>
+  <% end %>
+</div>
