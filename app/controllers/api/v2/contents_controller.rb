@@ -9,10 +9,11 @@ class Api::V2::ContentsController < Api::BaseController
     cache_expiry_headers
     set_surrogate_key "gem/#{@rubygem.name}"
 
-    find_version
-    return unless @version
-
-    render_page ApiPayloadPage::Checksums.start(version: @version) do |page|
+    options = params.permit(:version_number, :platform, :ruby_abi)
+    page = ApiPayloadPage::Checksums.start(gem: @rubygem, number: options[:version_number], platform: options[:platform],
+ruby_abi: options[:ruby_abi].presence)
+    render_page(page) do
+      return render plain: "This version could not be found.", status: :not_found unless page.manifest
       return render plain: "Content is unavailable for this version.", status: :not_found unless page.file
 
       respond_to do |format|
@@ -24,14 +25,6 @@ class Api::V2::ContentsController < Api::BaseController
   end
 
   protected
-
-  def find_version
-    version_params = params.permit(:version_number, :platform, :ruby_abi)
-    ruby_abi = version_params[:ruby_abi].presence
-
-    @version = @rubygem.find_public_version(version_params[:version_number], version_params[:platform], ruby_abi)
-    render plain: "This version could not be found.", status: :not_found unless @version
-  end
 
   def checksums_payload(checksums_file)
     ShasumFormat.parse(checksums_file).transform_values do |checksum|
