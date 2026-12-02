@@ -12,6 +12,15 @@ class Api::BaseController < ApplicationController
 
   private
 
+  def render_payload(plan)
+    render_page plan do |page|
+      respond_to do |format|
+        format.json { render json: page.body }
+        format.yaml { render yaml: page.body }
+      end
+    end
+  end
+
   def name_params
     params.permit(:gem_name, :rubygem_name)
   end

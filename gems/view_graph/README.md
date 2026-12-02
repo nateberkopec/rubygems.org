@@ -22,4 +22,6 @@ end
 
 `render_page` guards rendering in development and test against Active Record queries, including query-cache hits. Pass `template:` to select a template or `view:` for a renderable class initialized with `page:`. For a static template, call `render_page` without an argument. It passes an empty page and applies the same guard without setting up a database executor. The guard does not intercept non-Active Record I/O.
 
+For responses without a template, `render_page(plan) { |page| render json: page.rows }` guards the block, including evaluation of the renderer arguments and serialization. Rails still selects the response format and status.
+
 Each pool has one shared executor. Its maximum width is the pool limit, optionally lowered by `VIEW_GRAPH_CONNECTIONS`. Set an explicit positive width for unlimited pools. One worker, an already-held connection, or an open transaction runs the plan inline. Workers use the originating role and shard with writes disabled. Pass request-specific inputs explicitly rather than relying on thread-local controller state.

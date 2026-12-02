@@ -8,9 +8,8 @@ class Api::V1::TimeframeVersionsController < Api::BaseController
   MAXIMUM_TIMEFRAME_QUERY_IN_DAYS = 7
 
   def index
-    render_rubygems(
-      Version.created_between(from_time, to_time).page(@page)
-    )
+    scope = Version.created_between(from_time, to_time).page(@page)
+    render_payload ApiActivityPage::Versions.start(scope:, include_version: true)
   end
 
   private
@@ -35,17 +34,5 @@ class Api::V1::TimeframeVersionsController < Api::BaseController
     @to_time ||= params[:to].blank? ? Time.zone.now : Time.iso8601(params[:to])
   rescue ArgumentError, TypeError
     raise InvalidTimeframeParameterError, 'the "to" parameter must be iso8601 formatted'
-  end
-
-  def render_rubygems(versions)
-    rubygems = versions.includes(:dependencies, :gem_download, rubygem: %i[linkset gem_download]).map do |version|
-      payload = version.rubygem.payload(version)
-      payload.merge(version.as_json)
-    end
-
-    respond_to do |format|
-      format.json { render json: rubygems }
-      format.yaml { render yaml: rubygems }
-    end
   end
 end
