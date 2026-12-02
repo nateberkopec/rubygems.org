@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationMailer < ActionMailer::Base
+  include ViewGraph::Rendering
   include SemanticLogger::Loggable
   include Roadie::Rails::Automatic
 

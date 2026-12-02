@@ -6,6 +6,7 @@ class OwnersMailer < ApplicationMailer
   helper :owners
 
   def ownership_confirmation(ownership)
+    @page = MailPage::Confirmation.start(ownership:)
     @ownership = ownership
     @user = @ownership.user
     @rubygem = @ownership.rubygem

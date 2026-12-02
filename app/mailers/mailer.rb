@@ -41,8 +41,7 @@ class Mailer < ApplicationMailer
 
   def notifiers_changed(user_id)
     @user = User.find(user_id)
-    @ownerships = @user.ownerships.by_indexed_gem_name
-    @memberships = @user.memberships.confirmed.by_organization_handle.includes(:organization)
+    @page = MailPage::Notifications.start(user: @user)
 
     mail to: @user.email,
          subject: I18n.t("mailer.notifiers_changed.subject", host: Gemcutter::HOST_DISPLAY,
@@ -60,13 +59,14 @@ class Mailer < ApplicationMailer
   end
 
   def gem_trusted_publisher_added(rubygem_trusted_publisher, created_by_user, notified_user)
+    @page = MailPage::TrustedPublisher.start(publisher: rubygem_trusted_publisher)
     @rubygem_trusted_publisher = rubygem_trusted_publisher
     @created_by_user = created_by_user
     @notified_user = notified_user
 
     mail to: notified_user.email,
       subject: I18n.t("mailer.gem_trusted_publisher_added.subject",
-        gem: @rubygem_trusted_publisher.rubygem.name,
+        gem: @page.rubygem.name,
         host: Gemcutter::HOST_DISPLAY,
         default: "Trusted publisher added to %{gem} on RubyGems.org")
   end
@@ -121,6 +121,7 @@ class Mailer < ApplicationMailer
 
   def api_key_created(api_key_id)
     @api_key = ApiKey.find(api_key_id)
+    @page = MailPage::Key.start(key: @api_key)
 
     mail to: @api_key.user.email,
       subject: I18n.t("mail.api_key_created.subject", default: "New API key created for rubygems.org")

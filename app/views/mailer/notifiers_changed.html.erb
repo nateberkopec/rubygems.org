@@ -16,9 +16,9 @@
           Here are your email notification settings for each gem you are responsible for:
         </p>
         <ul>
-          <% @ownerships.each do |ownership| %>
+          <% @page.ownerships.each do |ownership| %>
             <li>
-              <%= ownership.rubygem.name %> emails:
+              <%= ownership.name %> emails:
               <ul>
                 <li>Gem Push Notifications: <%= ownership.push_notifier? ? t("mailer.notifiers_changed.on") : t("mailer.notifiers_changed.off_html") %></li>
                 <li>Ownership Notifications: <%= ownership.owner_notifier? ? t("mailer.notifiers_changed.on") : t("mailer.notifiers_changed.off_html") %></li>
@@ -26,14 +26,14 @@
             </li>
           <% end %>
         </ul>
-        <% if @memberships.any? %>
+        <% if @page.memberships.any? %>
           <p>
             Here are your email notification settings for each organization you belong to:
           </p>
           <ul>
-            <% @memberships.each do |membership| %>
+            <% @page.memberships.each do |membership| %>
               <li>
-                <%= membership.organization.handle %> organization emails:
+                <%= membership.handle %> organization emails:
                 <ul>
                   <li>Gem Push Notifications: <%= membership.push_notifier? ? t("mailer.notifiers_changed.on") : t("mailer.notifiers_changed.off_html") %></li>
                 </ul>
