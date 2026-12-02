@@ -4,12 +4,8 @@ class OIDC::ApiKeyRoles::GitHubActionsWorkflowView < ApplicationView
   include Phlex::Rails::Helpers::LinkTo
   include Phlex::Rails::Helpers::ContentFor
 
-  attr_reader :api_key_role
-
-  def initialize(api_key_role:)
-    @api_key_role = api_key_role
-    super()
-  end
+  prop :page
+  def api_key_role = @page.record
 
   def view_template
     self.title = t(".title")
@@ -42,7 +38,7 @@ class OIDC::ApiKeyRoles::GitHubActionsWorkflowView < ApplicationView
 
   def subject_sidebar
     content_for :subject do
-      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile })
+      view_context.render(partial: "dashboards/subject", locals: { user: @page.user, current: :profile, member: @page.member? })
     end
   end
 

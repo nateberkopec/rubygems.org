@@ -16,20 +16,14 @@ class OIDC::ApiKeyRolesController < ApplicationController
   layout "subject"
 
   def index
-    @api_key_roles = current_user.oidc_api_key_roles.active.includes(:provider)
-      .page(@page)
-      .strict_loading
+    scope = current_user.oidc_api_key_roles.active.preload(:provider).page(@page)
+    render_page AccountPage::Collection.start(user: current_user, scope:)
   end
 
   def show
-    @id_tokens = @api_key_role.id_tokens.order(id: :desc).includes(:api_key)
-      .page(0).per(10)
-      .strict_loading
     respond_to do |format|
-      format.json do
-        render json: @api_key_role
-      end
-      format.html
+      format.json { ViewGraph::RenderGuard.check("oidc/api_key_roles/show.json") { render json: @api_key_role } }
+      format.html { render_page OIDC::ApiKeyRolePage.start(user: current_user, record: @api_key_role) }
     end
   end
 
@@ -38,7 +32,7 @@ class OIDC::ApiKeyRolesController < ApplicationController
     add_breadcrumb(t("oidc.api_key_roles.index.api_key_roles"), profile_oidc_api_key_roles_path)
     add_breadcrumb(t("oidc.api_key_roles.git_hub_actions_workflow.title"))
 
-    render OIDC::ApiKeyRoles::GitHubActionsWorkflowView.new(api_key_role: @api_key_role)
+    render_page AccountPage::Detail.start(user: current_user, record: @api_key_role), view: OIDC::ApiKeyRoles::GitHubActionsWorkflowView
   end
 
   def new
@@ -63,9 +57,11 @@ class OIDC::ApiKeyRolesController < ApplicationController
     add_default_params(rubygem, statement, condition)
 
     @api_key_role.access_policy = OIDC::AccessPolicy.new(statements: [statement])
+    render_form :new
   end
 
   def edit
+    render_form :edit
   end
 
   def create
@@ -74,7 +70,7 @@ class OIDC::ApiKeyRolesController < ApplicationController
       redirect_to profile_oidc_api_key_role_path(@api_key_role.token), flash: { notice: t(".success") }
     else
       flash.now[:error] = @api_key_role.errors.full_messages.to_sentence
-      render :new
+      render_form :new
     end
   end
 
@@ -83,7 +79,7 @@ class OIDC::ApiKeyRolesController < ApplicationController
       redirect_to profile_oidc_api_key_role_path(@api_key_role.token), flash: { notice: t(".success") }
     else
       flash.now[:error] = @api_key_role.errors.full_messages.to_sentence
-      render :edit
+      render_form :edit
     end
   end
 
@@ -98,6 +94,10 @@ class OIDC::ApiKeyRolesController < ApplicationController
   end
 
   private
+
+  def render_form(template)
+    render_page OIDC::ApiKeyRolePage::Form.start(user: current_user, form: @api_key_role), template:
+  end
 
   def verify_session_redirect_path
     case action_name

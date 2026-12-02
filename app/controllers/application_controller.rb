@@ -136,10 +136,6 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def start_gem_sidebar(graph = GemSidebar::Full)
-    @sidebar = graph.start(rubygem: @rubygem, version: @latest_version, user: current_user)
-  end
-
   def set_page(max_page = Gemcutter::MAX_PAGES)
     sanitize_params
     @page = Gemcutter::DEFAULT_PAGE && return unless params.key?(:page)

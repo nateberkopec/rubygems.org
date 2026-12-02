@@ -8,7 +8,7 @@
       <%= f.label :claim, class: label_class %>
       <%= f.text_field :claim, list: f.field_id(:claims_supported), class: input_class, autocomplete: :off %>
       <%= content_tag(:datalist, id: f.field_id(:claims_supported)) do %>
-        <% if claims_supported = @api_key_role&.provider&.configuration&.claims_supported.presence %>
+        <% if claims_supported = page.claims.presence %>
           <%= options_from_collection_for_select(claims_supported, :to_s, :to_s) %>
         <% end %>
       <% end %>

@@ -5,8 +5,7 @@ class OIDC::RubygemTrustedPublishers::IndexView < ApplicationView
   include Phlex::Rails::Helpers::LinkTo
   include OIDC::RubygemTrustedPublishers::Concerns::Title
 
-  prop :rubygem, reader: :public
-  prop :trusted_publishers, reader: :public
+  delegate :trusted_publishers, to: :@page
 
   def view_template
     gem_subject_page do

@@ -7,9 +7,7 @@ class OIDC::RubygemTrustedPublishers::NewView < ApplicationView
   include Phlex::Rails::Helpers::SelectTag
   include OIDC::RubygemTrustedPublishers::Concerns::Title
 
-  prop :rubygem_trusted_publisher, reader: :public
-
-  delegate :rubygem, to: :rubygem_trusted_publisher
+  def rubygem_trusted_publisher = @page.publisher
 
   def view_template
     gem_subject_page do

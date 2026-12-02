@@ -7,25 +7,20 @@ class OIDC::RubygemTrustedPublishersController < ApplicationController
   before_action :find_rubygem
   before_action :find_rubygem_trusted_publisher, except: %i[index new create]
   before_action :latest_version, only: %i[index new create]
-  before_action :start_gem_sidebar, only: %i[index new create]
 
   layout "subject"
 
   def index
     add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
     add_breadcrumb t(".title")
-    render OIDC::RubygemTrustedPublishers::IndexView.new(
-      rubygem: @rubygem,
-      trusted_publishers: @rubygem.oidc_rubygem_trusted_publishers.includes(:trusted_publisher).page(@page).strict_loading
-    )
+    page = OIDC::GemPublishersPage.start(rubygem: @rubygem, version: @latest_version, user: current_user, number: @page)
+    render_page page, view: OIDC::RubygemTrustedPublishers::IndexView
   end
 
   def new
     add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
     add_breadcrumb t(".title")
-    render OIDC::RubygemTrustedPublishers::NewView.new(
-      rubygem_trusted_publisher: @rubygem.oidc_rubygem_trusted_publishers.new(trusted_publisher: gh_actions_trusted_publisher)
-    )
+    render_form @rubygem.oidc_rubygem_trusted_publishers.new(trusted_publisher: gh_actions_trusted_publisher)
   end
 
   def create
@@ -34,9 +29,7 @@ class OIDC::RubygemTrustedPublishersController < ApplicationController
       redirect_to rubygem_trusted_publishers_path(@rubygem.slug), flash: { notice: t(".success") }
     else
       flash.now[:error] = trusted_publisher.errors.full_messages.to_sentence
-      render OIDC::RubygemTrustedPublishers::NewView.new(
-        rubygem_trusted_publisher: trusted_publisher
-      ), status: :unprocessable_content
+      render_form trusted_publisher, status: :unprocessable_content
     end
   end
 
@@ -50,6 +43,11 @@ flash: { error: @rubygem_trusted_publisher.errors.full_messages.to_sentence })
   end
 
   private
+
+  def render_form(publisher, status: :ok)
+    page = OIDC::GemPublishersPage::Form.start(rubygem: @rubygem, version: @latest_version, user: current_user, publisher:)
+    render_page page, view: OIDC::RubygemTrustedPublishers::NewView, status:
+  end
 
   def create_params
     params.expect(

@@ -3,7 +3,7 @@
 <% add_breadcrumb(@title) %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :profile %>
+  <%= render "dashboards/subject", user: page.user, current: :profile, member: page.member? %>
 <% end %>
 
 <% link_class = "text-b3 text-orange-500 underline dark:text-orange-400" %>
@@ -18,7 +18,7 @@
 
   <header class="flex items-center py-4">
     <p class="text-sm text-neutral-600 dark:text-neutral-400 uppercase tracking-wide">
-    <%= page_entries_info(@api_key_roles) %>
+    <%= page_entries_info(page.records) %>
     </p>
   </header>
   <div class="overflow-x-auto">
@@ -40,7 +40,7 @@
       </tr>
     </thead>
     <tbody>
-      <% @api_key_roles.each do |api_key_role| %>
+      <% page.records.each do |api_key_role| %>
         <tr class="text-sm">
           <td data-title="Name">
             <%= link_to api_key_role.name,
@@ -78,5 +78,5 @@
     </tbody>
   </table>
   </div>
-  <%= paginate @api_key_roles %>
+  <%= paginate page.records %>
 <% end %>

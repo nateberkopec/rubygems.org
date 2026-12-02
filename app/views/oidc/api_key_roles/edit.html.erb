@@ -4,12 +4,12 @@
 <% add_breadcrumb(@title) %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :profile %>
+  <%= render "dashboards/subject", user: page.user, current: :profile, member: page.member? %>
 <% end %>
 
 <%= render CardComponent.new do |c| %>
   <%= c.head do %>
     <%= c.title t(".edit_role"), icon: "settings" %>
   <% end %>
-  <%= render "form" %>
+  <%= render "form", page: %>
 <% end %>

@@ -5,11 +5,11 @@
 <% end %>
 
 <% content_for :subject do %>
-  <%= render_gem_sidebar "rubygems/aside_yanked", page %>
+  <%= render "rubygems/aside_yanked", sidebar: page %>
 <% end %>
 
 <% content_for :subject_secondary do %>
-  <%= render_gem_sidebar "rubygems/aside_yanked_secondary", page %>
+  <%= render "rubygems/aside_yanked_secondary", sidebar: page %>
 <% end %>
 
 <div class="flex flex-col gap-8 pb-16 lg:pt-10 text-neutral-800 dark:text-neutral-200">

@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 module RubygemsHelper
-  def render_gem_sidebar(partial, sidebar)
-    ViewGraph::RenderGuard.check(partial) { render partial, sidebar: }
-  end
-
   ASIDE_LINK_CLASSES = "flex w-fit items-center gap-2 py-1 text-b3 text-neutral-800 dark:text-neutral-200 " \
                        "hover:text-orange-500 dark:hover:text-orange-400"
 
