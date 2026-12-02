@@ -50,6 +50,16 @@ class Links
     end
   end
 
+  def github
+    candidates = [source_code_uri, homepage_uri].compact
+
+    candidates.lazy.filter_map { |link| URI(link) }.find do |link_uri|
+      link_uri.host == "github.com"
+    end
+  rescue URI::InvalidURIError
+    nil
+  end
+
   def verified?(uri)
     # intentionally using #any? here because we want to ensure the query is materialized only once to avoid an N+1
     link_verifications.any? { |lv| lv.uri == uri }

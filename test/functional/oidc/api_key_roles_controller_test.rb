@@ -48,10 +48,8 @@ class OIDC::ApiKeyRolesControllerTest < ActionController::TestCase
         should respond_with :success
 
         should "seed a repository binding in the default policy, not an aud-only default" do
-          claims = assigns(:api_key_role).access_policy.statements.first.conditions.map(&:claim)
-
-          assert_includes claims, "aud"
-          assert_includes claims, "repository"
+          assert_select 'input[name$="[claim]"][value="aud"]', count: 1
+          assert_select 'input[name$="[claim]"][value="repository"]', count: 1
         end
       end
     end

@@ -36,28 +36,8 @@ class OIDC::ApiKeyRolesController < ApplicationController
   end
 
   def new
-    rubygem = Rubygem.find_by(name: params[:rubygem])
     scopes = params.permit(scopes: []).fetch(:scopes, [])
-
-    @api_key_role = current_user.oidc_api_key_roles.build
-    @api_key_role.api_key_permissions = OIDC::ApiKeyPermissions.new(gems: [], scopes: scopes)
-
-    if rubygem
-      existing_role_names = current_user.oidc_api_key_roles.where("name ILIKE ?", "Push #{rubygem.name}%").pluck(:name)
-      @api_key_role.api_key_permissions.gems = [rubygem.name]
-      @api_key_role.name = if existing_role_names.present?
-                             "Push #{rubygem.name} #{existing_role_names.length + 1}"
-                           else
-                             "Push #{rubygem.name}"
-                           end
-    end
-
-    condition = OIDC::AccessPolicy::Statement::Condition.new
-    statement = OIDC::AccessPolicy::Statement.new(conditions: [condition])
-    add_default_params(rubygem, statement, condition)
-
-    @api_key_role.access_policy = OIDC::AccessPolicy.new(statements: [statement])
-    render_form :new
+    render_page OIDC::ApiKeyRolePage::NewForm.start(user: current_user, gem_name: params[:rubygem], scopes:)
   end
 
   def edit
@@ -153,24 +133,5 @@ class OIDC::ApiKeyRolesController < ApplicationController
         end
       end
     end
-  end
-
-  def add_default_params(rubygem, statement, condition)
-    condition.claim = "aud"
-    condition.operator = "string_equals"
-    condition.value = Gemcutter::HOST
-
-    gh = rubygem && helpers.link_to_github(rubygem).presence
-    @api_key_role.provider = OIDC::Provider.github_actions if gh
-
-    # Always seed a repository binding so the New Role form never defaults to an
-    # aud-only policy (which #access_policy_binds_workload? rejects). Pre-fill it
-    # from the gem's GitHub link when available, otherwise leave it blank for the
-    # user to complete.
-    statement.conditions << OIDC::AccessPolicy::Statement::Condition.new(
-      claim: "repository",
-      operator: "string_equals",
-      value: gh ? gh.path.split("/")[1, 2].join("/") : ""
-    )
   end
 end
