@@ -12,15 +12,15 @@ module DatabaseMetricsPage
   end
 
   class Metric < ViewGraph
-    fetch :samples do |database:, metric:, options:, round:|
+    fetch :samples, connection: false do |database:, metric:, options:, round:|
       samples = database.public_send(metric, **options)
       round ? DatabaseMetricsPage.rounded(samples) : samples
     end
   end
 
   class Load < ViewGraph
-    fetch(:reads) { |database:, options:| DatabaseMetricsPage.rounded(database.read_iops_stats(**options)) }
-    fetch(:writes) { |database:, options:| DatabaseMetricsPage.rounded(database.write_iops_stats(**options)) }
+    fetch(:reads, connection: false) { |database:, options:| DatabaseMetricsPage.rounded(database.read_iops_stats(**options)) }
+    fetch(:writes, connection: false) { |database:, options:| DatabaseMetricsPage.rounded(database.write_iops_stats(**options)) }
   end
 
   class Queries < DatabaseDashboardPage::Display
