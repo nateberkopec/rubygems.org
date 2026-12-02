@@ -20,7 +20,8 @@ class OIDC::RubygemTrustedPublishersController < ApplicationController
   def new
     add_breadcrumb @rubygem.name, rubygem_path(@rubygem.slug)
     add_breadcrumb t(".title")
-    render_form @rubygem.oidc_rubygem_trusted_publishers.new(trusted_publisher: gh_actions_trusted_publisher)
+    page = OIDC::GemPublishersPage::NewForm.start(rubygem: @rubygem, version: @latest_version, user: current_user)
+    render_page page, view: OIDC::RubygemTrustedPublishers::NewView
   end
 
   def create
@@ -69,24 +70,5 @@ flash: { error: @rubygem_trusted_publisher.errors.full_messages.to_sentence })
 
   def find_rubygem_trusted_publisher
     @rubygem_trusted_publisher = authorize @rubygem.oidc_rubygem_trusted_publishers.find(params.expect(:id))
-  end
-
-  def gh_actions_trusted_publisher
-    github_params = helpers.github_params(@rubygem)
-
-    publisher = OIDC::TrustedPublisher::GitHubAction.new
-    if github_params
-      publisher.repository_owner = github_params[:user]
-      publisher.repository_name = github_params[:repo]
-      publisher.workflow_filename = workflow_filename(publisher.repository)
-    end
-    publisher
-  end
-
-  def workflow_filename(repo)
-    paths = Octokit.contents(repo, path: ".github/workflows").lazy.select { it.type == "file" }.map(&:name).grep(/\.ya?ml\z/)
-    paths.max_by { |path| [path.include?("release"), path.include?("push")].map! { (it && 1) || 0 } }
-  rescue Octokit::NotFound, Octokit::InvalidRepository
-    nil
   end
 end
