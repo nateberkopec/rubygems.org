@@ -14,9 +14,7 @@ class AvatarsController < ApplicationController
   def show
     gravatar_url = @user.gravatar_url(size: @size, default: "404", secure: true)
 
-    resp = gravatar_client
-      .get(gravatar_url, nil,
-           { "Accept" => "image/png", "Connection" => "close", "User-Agent" => "RubyGems.org avatar proxy" })
+    resp = AvatarPage.start(client: gravatar_client, url: gravatar_url).image
 
     if resp.success?
       # don't copy other headers, since they might leak user info

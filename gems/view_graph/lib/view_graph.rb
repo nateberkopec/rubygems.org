@@ -14,13 +14,13 @@ class ViewGraph
     end
   end
 
-  def self.fetch(name, after: [], &loader)
+  def self.fetch(name, after: [], connection: true, &loader)
     raise ArgumentError, "Expected a loader for #{name}" unless loader
     raise ArgumentError, "Duplicate field: #{name}" if method_defined?(name) || private_method_defined?(name)
 
     parents = Array(after).dup.freeze
     parents.each { |parent| sources.fetch(parent) }
-    self.sources = sources.merge(name => [parents, loader].freeze).freeze
+    self.sources = sources.merge(name => [parents, connection, loader].freeze).freeze
     define_method(name) { @nodes.fetch(name).value! }
   end
 
@@ -32,9 +32,10 @@ class ViewGraph
 
   def initialize(**inputs)
     @inputs = inputs.freeze
-    plan = Fetches.new unless self.class.sources.empty?
-    @nodes = self.class.sources.each_with_object({}) do |(name, (parents, loader)), nodes|
-      nodes[name] = plan.fetch(after: nodes.fetch_values(*parents)) { |*values| loader.call(*values, **inputs) }
+    sources = self.class.sources
+    plan = Fetches.new(database: sources.any? { |_, (_, connection, _)| connection }) unless sources.empty?
+    @nodes = sources.each_with_object({}) do |(name, (parents, connection, loader)), nodes|
+      nodes[name] = plan.fetch(after: nodes.fetch_values(*parents), connection:) { |*values| loader.call(*values, **inputs) }
     end.freeze
     freeze
   end

@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 class ViewGraph::Fetches
-  def initialize
+  def initialize(database:)
     @role = ActiveRecord::Base.current_role
     @shard = ActiveRecord::Base.current_shard
     @pool = ActiveRecord::Base.connection_pool
-    pinned = @pool.active_connection? || @pool.with_connection(&:transaction_open?)
+    pinned = database && (@pool.active_connection? || @pool.with_connection(&:transaction_open?))
     @executor = pinned ? :immediate : ViewGraph::Executors.for(@pool)
   end
 
-  def fetch(after:)
+  def fetch(after:, connection:)
     task = lambda do |*values|
       Rails.application.executor.wrap do
         ActiveRecord::Base.connected_to(role: @role, shard: @shard, prevent_writes: true) do
-          @pool.with_connection { yield(*values) }
+          connection ? @pool.with_connection { yield(*values) } : yield(*values)
         end
       end
     end
