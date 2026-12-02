@@ -11,7 +11,8 @@ class PagesController < ApplicationController
   def show
     add_breadcrumb t("pages.index.title"), pages_path
     add_breadcrumb t("pages.#{@page}.title")
-    render_page template: @page
+    plan = @page == "download" ? RubygemsDownloadPage.start : ViewGraph.start
+    render_page plan, template: @page
   end
 
   private

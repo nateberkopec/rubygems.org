@@ -2,7 +2,7 @@
 
 <%= prose do %>
   <h2><%= @title %></h2>
-  <% if (rubygems_version = Rubygem.current_rubygems_release) %>
+  <% if (rubygems_version = page.release) %>
     <h4><%= "v#{rubygems_version.number} - #{nice_date_for(rubygems_version.authored_at)}" %></h4>
   <% end %>
   <p>
