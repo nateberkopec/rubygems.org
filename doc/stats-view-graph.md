@@ -1,50 +1,71 @@
-# A fetch graph for RubyGems.org's `/stats` page
+# How much latency can a Rails view graph hide?
 
-The view contract worked. Parallel fetching helped one request with a distant database, but made four simultaneous requests slower. The page uses the graph in both modes; background execution is opt-in.
+This experiment gives one `/stats` request an otherwise idle database pool. It measures the full HTTP response, not just the duration of the slowest query. All four independent reads can be in PostgreSQL before ERB reads a single field. At 20 ms added database latency, the median fell from 132.45 ms upstream to 28.71 ms. The same four queries executed inline took 97.74 ms: scheduling alone accounted for a 3.4x speedup. With a local database the difference from upstream was only 0.61 ms. These are best-case request measurements, not throughput or fairness results.
 
-## What runs
+## The API
 
-[`StatsController`](../app/controllers/stats_controller.rb) validates pagination, constructs one [`StatsPage`](../app/models/stats_page.rb), and renders the existing ERB with `stats:`. Construction starts the fetches; reading a field waits for its existing future. No template or helper gets a query builder, future, or Active Record relation.
+The controller starts the graph and passes one read-only object to the template:
 
-```text
-page number -> ranked (name, slug, downloads) rows -> MAX(count), only for nonempty rows
-               indexed gem count
-               active user count
-               total downloads
+```ruby
+stats = StatsPage.start(page: page_number)
+RenderQueryGuard.check("stats/index") { render :index, locals: { stats: } }
 ```
 
-The last three nodes have no dependencies. The leaderboard reads names and counts from the same join the original page used, without hydrating download records. Each frozen row exposes three fields. Pagination still uses RubyGems.org's fixed page cap. The maximum is the original model query, not the first row on the current page: version download rows can affect the scale. The controller declares that dependency before rendering; its continuation runs on completion, not on first access.
+A [`ViewGraph`](../app/models/view_graph.rb) subclass declares its fields. These are the actual declarations for the three totals in [`StatsPage`](../app/models/stats_page.rb):
 
-[`ViewFetches`](../app/models/view_fetches.rb) uses eager `concurrent-ruby` futures. Workers run inside the Rails executor, use the originating database role and shard, and disallow writes. A caller already holding a connection or in a transaction runs the graph inline. The opt-in executor has two background threads per process and a bounded queue; when full, the submitting thread runs the task. The default is inline execution.
+```ruby
+fetch(:gems) { Rubygem.total_count }
+fetch(:users) { User.count }
+fetch(:downloads) { GemDownload.total_count }
+```
 
-The [development/test guard](../app/models/render_query_guard.rb) observes `sql.active_record` on the rendering fiber, including inside layout, helper and model calls. It reports the first lookup, even a query-cache hit. The stack trace retains the template call site. This is a diagnostic after the SQL event, not a pre-execution firewall. It doesn't police HTTP, direct PG calls, or work deliberately moved to another fiber. Worker SQL is not a violation, even when it overlaps ERB.
+The fourth field, `rankings`, takes `|page:|` from `start(page:)`. The template uses `stats.gems` and `stats.rankings.records`; those readers can wait or raise, but cannot schedule a query. Each row exposes only `name`, `slug` and `downloads`. An unknown field raises even if the corresponding Active Record association would have been cached. Explicit SQL from a helper, model or layout on the rendering fiber raises in development/test, including on a query-cache hit. This is a diagnostic, not a sandbox for arbitrary Ruby I/O.
 
-## Evidence
+For a genuine dependency, declare the parent field names first, then use `after:`. For example, this declaration joins two parent results without any view read:
 
-Base: [`befbc0ccd6`](https://github.com/rubygems/rubygems.org/commit/befbc0ccd6). Ruby 4.0.10, Rails 8.1.4.1, PostgreSQL 18.6, local arm64 Mac. A disposable database contained 25 ranked gems, including indexed and unindexed entries, a global download counter, and a version with a larger count than the top gem.
+```ruby
+fetch(:totals, after: %i[gems users]) { |gems, users| [gems, users] }
+```
 
-- The serialized `<main>` had the same SHA-256 as upstream in both graph modes on pages 1, 2, 3 and 10 (10, 10, 5 and 0 rows). This covers links, counts, meter widths, entry ranges and pagination, not just status codes.
-- The [proof script](../script/prove_stats_graph.rb) held the user-count worker at a gate. ERB reached `stats.users` while the count was pending. The dependent maximum finished before ERB read it. Opening the gate let the response finish with HTTP 200. An empty leaderboard issued no maximum query.
-- In the actual meter helper's row loop, an injected `owners` read raised `NoMethodError`; an injected `Rubygem.find_by!` raised `UndeclaredQuery` on the first row, with both cold and warm query caches. These injections exist only in the proof process.
-- The existing stats controller and Chromium system tests passed (8 tests, 28 assertions). A signed-in smoke request also rendered its account menu.
+Parent values are passed in declaration-list order. A single parent can be a symbol. The child becomes runnable when all its parents succeed, not when a template reaches it; a parent failure propagates to its readers/dependents. Conditions belong in this plan, not in ERB. The page retains handles to its declared work internally and exposes only named readers.
 
-### Request measurements
+## One round of SQL
 
-The [profiler](../script/profile_stats.rb) requests the full Rack endpoint in test mode, not just the model or SQL. Each cell is one run of 100 measured requests after warmup. The four-client run uses four request threads in one process, 25 sequential requests each. The delayed database is the same Postgres instance behind a Toxiproxy downstream latency toxic of 5 ms. Rails' connection pool size was five throughout.
+| Field | Work |
+| --- | --- |
+| `gems` | Count indexed gems |
+| `users` | Count non-deleted users |
+| `downloads` | Read the global counter |
+| `rankings` | Fetch this page's names and counts, plus the global graph-meter maximum |
 
-| Database / clients | Upstream p50 / p95 | Inline graph p50 / p95 | Two-worker graph p50 / p95 |
-| --- | ---: | ---: | ---: |
-| Local / 1 | 5.10 / 18.75 ms | 5.16 / 20.13 ms | 4.49 / 18.05 ms |
-| Added latency / 1 | 38.49 / 53.59 ms | 41.74 / 59.02 ms | 25.59 / 37.89 ms |
-| Added latency / 4 | 38.68 / 80.45 ms | 37.02 / 84.76 ms | 65.82 / 94.64 ms |
+The old graph waited for the leaderboard to return before issuing a separate `MAX`. Its value doesn't depend on the rows; only the **need** for it does. The new leaderboard paginates in a subquery and selects the existing global maximum as an uncorrelated scalar in the outer query. PostgreSQL can calculate it once for a nonempty result, without another round trip. On the empty-page fixture, `EXPLAIN ANALYZE` reports zero executions of the maximum subplan. The scale is still global, not the largest download count on the current page.
 
-Every measured single-client request issued five queries in all three modes. Upstream and inline never overlapped two SQL events; the worker graph did so on all 100 requests in each database condition. At four clients with added latency, throughput was **82.5 requests/s upstream, 80.1 inline, 57.1 async**. A shared two-worker queue can serialize work that independent request threads would otherwise run concurrently. The experiment measures the reversal; it doesn't isolate all the sources of queuing time.
+[`ViewFetches`](../app/models/view_fetches.rb) runs synchronous AR queries on one executor per AR pool. Giving each ready node a worker avoids nesting `load_async` inside a second scheduler. The pool's configured `max_connections` is the default worker limit. `VIEW_GRAPH_CONNECTIONS=X` can lower it but cannot exceed a finite pool limit. `1` runs the same plan inline. A caller already holding a connection or in a transaction also runs inline. Workers preserve role/shard, prevent writes, and return connections after each node. They don't reserve connections for unready nodes.
 
-The inline graph is the control for the narrower projection and other code changes. The tiny local timings are noisy. This is not a production dataset, a Puma load test, or a claim about RubyGems.org traffic. `/stats` has no fragment-cache miss planning or viewer-dependent row authorization. Cross-connection reads don't share a snapshot, and abandoned requests don't cancel already queued nodes. Before enabling workers on a busy endpoint, measure checkout and executor queue waits at its real concurrency. None of that is required to use the read contract.
+## Single-client measurements
+
+One Mac, Ruby 4.0.10, Rails 8.1.4.1, PostgreSQL 18.6, five available app connections. A dedicated test database held 25 ranked gems. For each cell: 10 warmup requests, then 100 sequential anonymous Rack requests. The direct column uses local PostgreSQL; the others add a 5 or 20 ms downstream Toxiproxy latency toxic in front of the same database. No SQL tracing or gates are installed for the timed requests. Each cell is **p50 / p95**, in milliseconds.
+
+| Page / execution | Statements | Direct | +5 ms | +20 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Upstream | 5 | 5.29 / 24.16 | 42.12 / 54.52 | 132.45 / 154.96 |
+| Previous graph, two workers | 5 | 5.98 / 23.33 | 25.40 / 38.17 | 78.78 / 91.90 |
+| New graph, inline | 4 | 6.15 / 23.01 | 34.28 / 54.42 | 97.74 / 112.92 |
+| New graph, two workers | 4 | 5.03 / 22.32 | 18.19 / 32.07 | 50.29 / 65.13 |
+| New graph, pool-width | 4 | 4.68 / 19.26 | 10.53 / 25.53 | 28.71 / 43.55 |
+
+Use **new inline vs. new pool-width** to isolate scheduling: same SQL, object construction and HTML. Upstream vs. new includes both scheduling and the improved query shape. With enough available connections the SQL critical path falls from five sequential statements upstream to one round of four independent statements. For very short local queries, the SQL need not actually overlap; the ability to overlap matters when the database or network takes time. This is a warm best-case experiment, not a prediction for production, a cold pool, or concurrent traffic. The [earlier two-worker experiment](https://github.com/nateberkopec/rubygems.org/blob/aa25ef418/doc/stats-view-graph.md) measured a different workload under contention.
+
+## Checks
+
+- The `<main>` SHA-256 matches upstream on pages 1, 2, 3 and 10: a full first and second page, a partial page, and an empty page. It covers the rendered counts, links, meter widths and pagination.
+- [`prove_stats_parallelism.rb`](../script/prove_stats_parallelism.rb) holds ERB before its first read, adds an advisory-lock gate to each real SQL statement, then inspects `pg_stat_activity` through a separate connection outside the AR pool. In pool-width mode it found `gems`, `users`, `downloads` and `rankings` on four distinct backends, with four of five AR connections busy and no checkout waiters. It also verified two connections with `X=2`, one inline, and two when `X=9` against a pool of two. Each request completed with all connections returned. These are statements admitted concurrently, not four CPUs observed executing simultaneously.
+- [`prove_stats_graph.rb`](../script/prove_stats_graph.rb) checks the empty-page maximum, missing fields, cold and cached hidden SQL on row one, rendering up to a pending value, and a two-parent continuation that finishes without a view read.
+- The stats controller, stats Chromium system test and gem download model tests passed (28 tests, 65 assertions).
 
 ## Reproduce
 
-Use the normal app dependencies, a local cache, and a **new, empty test database**. Set `RAILS_ENV=test`, point `DATABASE_URL` at that database, load `db:schema:load`, and build the test assets (`env RAILS_GROUPS=assets bin/rails tailwindcss:build`). For the dataset above, run this SQL once in the new database:
+Use the normal app dependencies, a local cache, and a **new, empty test database**. Set `RAILS_ENV=test`, point `DATABASE_URL` at that database, load `db:schema:load`, and build test assets (`env RAILS_GROUPS=assets bin/rails tailwindcss:build`). Seed the benchmark database once:
 
 ```sql
 WITH gems AS (
@@ -59,10 +80,11 @@ INSERT INTO gem_downloads (rubygem_id, version_id, count)
 ```
 
 ```fish
+bin/rails runner --skip-executor script/prove_stats_graph.rb
+bin/rails runner --skip-executor script/prove_stats_parallelism.rb
+env VIEW_GRAPH_CONNECTIONS=1 bin/rails runner --skip-executor script/profile_stats.rb
+env VIEW_GRAPH_CONNECTIONS=2 bin/rails runner --skip-executor script/profile_stats.rb
 bin/rails runner --skip-executor script/profile_stats.rb
-env STATS_GRAPH_ASYNC=1 bin/rails runner --skip-executor script/profile_stats.rb
-env STATS_GRAPH_ASYNC=1 bin/rails runner --skip-executor script/prove_stats_graph.rb
-env CLIENTS=4 SAMPLES=25 STATS_GRAPH_ASYNC=1 bin/rails runner --skip-executor script/profile_stats.rb
 ```
 
-For the baseline, run `bin/rails runner --skip-executor /absolute/path/to/script/profile_stats.rb` in an unchanged checkout of the base revision, against the same database and assets. To repeat the delayed runs, put Toxiproxy in front of Postgres, set its downstream `latency` to `5` (no jitter), and change only the host/port in `DATABASE_URL`. Run the app's existing tests against a separate, unseeded test database.
+For comparisons, run this revision's profiler by absolute path from clean checkouts of `befbc0ccd6` (upstream) and `aa25ef418` (old graph, `STATS_GRAPH_ASYNC=1`) against the same database and assets. To add database latency, change only the port in `DATABASE_URL` to a Toxiproxy listener with the specified downstream delay and no jitter. Run the app's existing tests against a separate, unseeded test database.

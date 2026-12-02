@@ -2,7 +2,8 @@
 
 require "rack/mock"
 
-abort "Run in test with STATS_GRAPH_ASYNC=1" unless Rails.env.test? && ENV["STATS_GRAPH_ASYNC"] == "1"
+abort "Run in test with at least two connections" unless Rails.env.test? &&
+  [ENV["VIEW_GRAPH_CONNECTIONS"]&.to_i, ActiveRecord::Base.connection_pool.max_connections].compact.min.to_i >= 2
 
 get = lambda do |path|
   response = Rack::MockRequest.new(Rails.application).get(path, "HTTP_HOST" => "localhost")
@@ -17,8 +18,15 @@ sql = Queue.new
 record = ->(event) { sql << event.payload[:sql] }
 empty = ActiveSupport::Notifications.subscribed(record, "sql.active_record") { get.call("/stats?page=10") }
 raise "Expected an empty page" if empty.include?('data-testid="stats-graph-gem-meter"')
-raise "Fetched an unused maximum" if sql.size.times.any? { sql.pop.include?("MAX(count)") }
-puts "PASS: empty leaderboard skipped its dependent MAX query"
+statements = Array.new(sql.size) { sql.pop }
+ranking_query = statements.find { |statement| statement.include?("(#{GemDownload::MAXIMUM_COUNT_SQL})") }
+raise "Expected a single leaderboard query" unless ranking_query && statements.exclude?(GemDownload::MAXIMUM_COUNT_SQL)
+plan = ActiveRecord::Base.connection_pool.with_connection { |c| c.select_value("EXPLAIN (ANALYZE, FORMAT JSON) #{ranking_query}") }
+subplans = JSON.parse(plan).first.fetch("Plan").fetch("Plans")
+maximum = subplans.find { |step| step["Parent Relationship"] == "InitPlan" }
+raise "Missing maximum subplan" unless maximum
+raise "Computed maximum on an empty page" unless maximum.fetch("Actual Loops").zero?
+puts "PASS: PostgreSQL skipped the maximum on the empty page"
 
 probe = nil
 reads = 0
@@ -56,7 +64,7 @@ probe = nil
 
 started = Concurrent::Event.new
 reading = Concurrent::Event.new
-maximum_ready = Concurrent::Event.new
+rankings_ready = Concurrent::Event.new
 release = Concurrent::Event.new
 User.singleton_class.prepend(Module.new do
   define_method(:count) do |*args|
@@ -71,18 +79,30 @@ StatsPage.prepend(Module.new do
     super()
   end
 end)
-GemDownload.singleton_class.prepend(Module.new do
-  define_method(:most_downloaded_gem_count) { super().tap { maximum_ready.set } }
+StatsPage::Rankings.singleton_class.prepend(Module.new do
+  define_method(:new) { |*args| super(*args).tap { rankings_ready.set } }
 end)
 
 request = Thread.new { get.call("/stats") }
 begin
   raise "User count did not start" unless started.wait(5)
   raise "ERB never reached the pending users node" unless reading.wait(5)
-  raise "Dependent MAX did not finish before ERB asked for it" unless maximum_ready.wait(5)
+  raise "Rankings did not finish while ERB waited" unless rankings_ready.wait(5)
   raise "Request completed despite the pending node" unless request.alive?
 ensure
   release.set
   request.value
 end
-puts "PASS: ERB reached the pending count; the dependent MAX finished without a view read; releasing count completed HTTP 200"
+puts "PASS: ERB reached the pending count; rankings finished without a view read; releasing count completed HTTP 200"
+
+joined = Concurrent::Event.new
+page_type = Class.new(StatsPage) do
+  fetch :totals, after: %i[gems users] do |gems, users|
+    joined.set
+    [gems, users]
+  end
+end
+page = page_type.start(page: 1)
+raise "Dependent field required a view read" unless joined.wait(5)
+raise "Incorrect dependent values" unless page.totals == [Rubygem.total_count, User.count]
+puts "PASS: both parents fed a dependent node before its first read"

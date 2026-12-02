@@ -4,7 +4,7 @@ class StatsController < ApplicationController
   before_action -> { set_page Gemcutter::STATS_MAX_PAGES }
 
   def index
-    stats = StatsPage.new(@page || Gemcutter::DEFAULT_PAGE)
+    stats = StatsPage.start(page: @page || Gemcutter::DEFAULT_PAGE)
     add_breadcrumb t(".title")
     RenderQueryGuard.check("stats/index") { render :index, locals: { stats: } }
   end

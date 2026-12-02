@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class GemDownload < ApplicationRecord
+  MAXIMUM_COUNT_SQL = "SELECT MAX(count) FROM gem_downloads WHERE rubygem_id <> 0"
+
   belongs_to :rubygem, optional: true
   belongs_to :version, optional: true
 
@@ -32,7 +34,7 @@ class GemDownload < ApplicationRecord
     # version_id: 0 stores count for total gem downloads
     # we need to find the second maximum
     def most_downloaded_gem_count
-      count_by_sql "SELECT MAX(count) FROM gem_downloads WHERE rubygem_id <> 0"
+      count_by_sql MAXIMUM_COUNT_SQL
     end
 
     def increment(count, rubygem_id:, version_id: 0)

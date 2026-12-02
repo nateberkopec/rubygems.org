@@ -37,16 +37,17 @@
     <%= c.title t(".all_time_most_downloaded"), icon: "history" %>
   <% end %>
 
-  <p class="text-xs text-neutral-500 uppercase tracking-wide mb-6"><%= page_entries_info stats.rankings, entry_name: "gem" %></p>
+  <% rankings = stats.rankings %>
+  <p class="text-xs text-neutral-500 uppercase tracking-wide mb-6"><%= page_entries_info rankings, entry_name: "gem" %></p>
 
   <div class="flex flex-col gap-4">
-    <% stats.rankings.records.each do |gem| %>
+    <% rankings.records.each do |gem| %>
       <div>
         <h3 class="text-b2 mb-1"><%= link_to gem.name, rubygem_path(gem.slug), class: "text-orange-500 hover:text-orange-600" %></h3>
         <div class="w-full bg-neutral-100 dark:bg-neutral-800 rounded overflow-hidden">
           <div data-testid="stats-graph-gem-meter" class="t-item--hidden bg-orange-300 dark:bg-orange-500 h-8 rounded flex items-center justify-end px-3"
                data-controller="stats"
-               data-stats-width-value="<%= stats_graph_meter(gem, stats.maximum) %>">
+               data-stats-width-value="<%= stats_graph_meter(gem, rankings.maximum) %>">
             <span class="text-b4 font-semibold text-orange-900 dark:text-orange-100 whitespace-nowrap"><%= number_with_delimiter gem.downloads %></span>
           </div>
         </div>
@@ -54,5 +55,5 @@
     <% end %>
   </div>
 
-  <%= paginate stats.rankings, theme: "hammy" %>
+  <%= paginate rankings, theme: "hammy" %>
 <% end %>
