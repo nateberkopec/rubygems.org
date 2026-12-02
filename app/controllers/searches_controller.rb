@@ -16,6 +16,7 @@ class SearchesController < ApplicationController
   end
 
   def advanced
+    render_page
   end
 
   private

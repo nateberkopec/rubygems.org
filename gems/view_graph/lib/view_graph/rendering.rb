@@ -3,7 +3,7 @@
 module ViewGraph::Rendering
   protected
 
-  def render_page(page, template: action_name, view: nil, **options)
+  def render_page(page = ViewGraph.start, template: action_name, view: nil, **options)
     ViewGraph::RenderGuard.check("#{controller_path}/#{template}") do
       view ? render(view.new(page:), **options) : render(template, locals: { page: }, **options)
     end

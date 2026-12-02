@@ -6,12 +6,13 @@ class PoliciesController < ApplicationController
 
   def index
     add_breadcrumb t(".title")
+    render_page
   end
 
   def show
     add_breadcrumb t("policies.index.title"), policies_path
     add_breadcrumb t("policies.#{@page}.title")
-    render @page
+    render_page template: @page
   end
 
   def acknowledge

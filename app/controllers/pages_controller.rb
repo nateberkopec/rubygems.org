@@ -5,12 +5,13 @@ class PagesController < ApplicationController
 
   def index
     add_breadcrumb t(".title")
+    render_page
   end
 
   def show
     add_breadcrumb t("pages.index.title"), pages_path
     add_breadcrumb t("pages.#{@page}.title")
-    render @page
+    render_page template: @page
   end
 
   private

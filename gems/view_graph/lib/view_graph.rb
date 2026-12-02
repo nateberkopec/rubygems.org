@@ -32,7 +32,7 @@ class ViewGraph
 
   def initialize(**inputs)
     @inputs = inputs.freeze
-    plan = Fetches.new
+    plan = Fetches.new unless self.class.sources.empty?
     @nodes = self.class.sources.each_with_object({}) do |(name, (parents, loader)), nodes|
       nodes[name] = plan.fetch(after: nodes.fetch_values(*parents)) { |*values| loader.call(*values, **inputs) }
     end.freeze
