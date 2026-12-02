@@ -11,12 +11,7 @@ class Api::V1::RubygemsController < Api::BaseController
 
   def index
     authorize Rubygem, :index?
-    @rubygems = @api_key.user.rubygems.with_versions
-      .preload(:linkset, :gem_download, most_recent_version: { dependencies: :rubygem, gem_download: nil })
-    respond_to do |format|
-      format.json { render json: @rubygems }
-      format.yaml { render yaml: @rubygems }
-    end
+    render_payload ApiPayloadPage::OwnedGems.start(user: @api_key.user)
   end
 
   def show
@@ -24,10 +19,7 @@ class Api::V1::RubygemsController < Api::BaseController
     set_surrogate_key "gem/#{@rubygem.name}"
 
     if @rubygem.hosted? && @rubygem.public_versions.indexed.present?
-      respond_to do |format|
-        format.json { render json: @rubygem }
-        format.yaml { render yaml: @rubygem }
-      end
+      render_payload ApiPayloadPage::Record.start(record: @rubygem)
     else
       render plain: t(:this_rubygem_could_not_be_found), status: :not_found
     end
@@ -63,19 +55,12 @@ class Api::V1::RubygemsController < Api::BaseController
   def reverse_dependencies
     cache_expiry_headers(fastly_expiry: 30)
 
-    names = case params[:only]
-            when "development"
-              @rubygem.unique_reverse_development_dependencies.pluck(:name)
-            when "runtime"
-              @rubygem.unique_reverse_runtime_dependencies.pluck(:name)
-            else
-              @rubygem.unique_reverse_dependencies.pluck(:name)
+    scope = case params[:only]
+            when "development" then @rubygem.unique_reverse_development_dependencies
+            when "runtime" then @rubygem.unique_reverse_runtime_dependencies
+            else @rubygem.unique_reverse_dependencies
             end
-
-    respond_to do |format|
-      format.json { render json: names }
-      format.yaml { render yaml: names }
-    end
+    render_payload ApiPayloadPage::Column.start(scope:, column: :name)
   end
 
   private

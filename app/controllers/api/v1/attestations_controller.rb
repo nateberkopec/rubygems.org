@@ -4,8 +4,8 @@ class Api::V1::AttestationsController < Api::BaseController
   before_action :find_version
 
   def show
-    respond_to do |format|
-      format.json { render json: @version.attestations.pluck(:body) }
+    render_page ApiPayloadPage::Column.start(scope: @version.attestations, column: :body) do |page|
+      respond_to { |format| format.json { render json: page.body } }
     end
   end
 

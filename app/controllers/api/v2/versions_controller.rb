@@ -11,12 +11,9 @@ class Api::V2::VersionsController < Api::BaseController
 
     ruby_abi = version_params[:ruby_abi].presence
 
-    version = @rubygem.public_version_payload(version_params[:number], version_params[:platform], ruby_abi)
-    if version
-      respond_to do |format|
-        format.json { render json: version }
-        format.yaml { render yaml: version }
-      end
+    page = ApiPayloadPage::VersionDetail.start(gem: @rubygem, number: version_params[:number], platform: version_params[:platform], ruby_abi:)
+    if page.body
+      render_payload page
     else
       render plain: "This version could not be found.", status: :not_found
     end

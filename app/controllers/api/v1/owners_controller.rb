@@ -8,10 +8,7 @@ class Api::V1::OwnersController < Api::BaseController
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
   def show
-    respond_to do |format|
-      format.json { render json: owners_payload }
-      format.yaml { render yaml: owners_payload }
-    end
+    render_payload ApiPayloadPage::Owners.start(gem: @rubygem)
   end
 
   def create
@@ -61,15 +58,7 @@ class Api::V1::OwnersController < Api::BaseController
 
   def gems
     owner = User.find_by_slug!(params[:handle])
-    rubygems = owner.rubygems.with_versions.preload(
-      :linkset, :gem_download,
-      most_recent_version: { dependencies: :rubygem, gem_download: nil }
-    ).strict_loading
-
-    respond_to do |format|
-      format.json { render json: rubygems }
-      format.yaml { render yaml: rubygems }
-    end
+    render_payload ApiPayloadPage::OwnedGems.start(user: owner)
   end
 
   protected
@@ -84,13 +73,5 @@ class Api::V1::OwnersController < Api::BaseController
 
   def ownership_params
     params.permit(:role)
-  end
-
-  def owners_payload
-    @rubygem.ownerships
-      .includes(:user)
-      .map do |ownership|
-        ownership.user.payload.merge("role" => ownership.role)
-      end
   end
 end
