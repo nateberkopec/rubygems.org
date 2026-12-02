@@ -2,7 +2,7 @@
 
 class Avo::Resources::IpAddress < Avo::BaseResource
   self.title = :ip_address
-  self.includes = []
+  self.includes = [:geoip_info]
 
   self.search = {
     hide_on_global: true,

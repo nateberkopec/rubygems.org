@@ -37,19 +37,15 @@ class Avo::Resources::ApiKey < Avo::BaseResource
       sidebar do
         field :permissions, as: :heading
 
-        field :index_rubygems, as: :boolean
-        field :push_rubygem, as: :boolean
-        field :yank_rubygem, as: :boolean
-        field :add_owner, as: :boolean
-        field :remove_owner, as: :boolean
-        field :access_webhooks, as: :boolean
-        field :show_dashboard, as: :boolean
+        %i[index_rubygems push_rubygem yank_rubygem add_owner remove_owner access_webhooks show_dashboard].each do |scope|
+          field scope, as: :boolean, for_attribute: :scopes, format_using: -> { value.include?(scope) }
+        end
         field :mfa, as: :boolean
       end
     end
 
     field :api_key_rubygem_scope, as: :has_one
-    field :ownership, as: :has_one
+    field :ownership, as: :has_one, components: { show_component: Avo::ReadOnlyHasOneComponent }
     field :oidc_id_token, as: :has_one
   end
 end
