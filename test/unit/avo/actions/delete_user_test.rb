@@ -198,7 +198,9 @@ class DeleteUserTest < ActiveSupport::TestCase
     query = User.where(id: [@user.id, other_user.id])
     action = Avo::Actions::DeleteUser.new(record: nil, resource: @resource, user: @current_user, view: :index, query:)
 
-    assert_includes action.get_message, "delete 2 selected users"
+    message = Current.set(admin_action_page: AdminResourcePage::Selection.start(query:)) { action.get_message }
+
+    assert_includes message, "delete 2 selected users"
     assert_equal "Delete Users", action.confirm_button_label
   end
 
