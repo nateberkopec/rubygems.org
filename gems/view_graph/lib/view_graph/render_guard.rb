@@ -4,7 +4,7 @@ class ViewGraph::RenderGuard
   class UndeclaredQuery < StandardError; end
 
   def self.check(template, &render)
-    return yield unless Rails.env.local?
+    return yield if !Rails.env.local? || Thread.current[:view_graph_render_guard]
 
     renderer = Fiber.current
     check = lambda do |event|
@@ -16,6 +16,11 @@ class ViewGraph::RenderGuard
       raise UndeclaredQuery, "#{template} issued #{name} during render: #{event.payload[:sql]}"
     end
 
-    ActiveSupport::Notifications.subscribed(check, "sql.active_record", &render)
+    Thread.current[:view_graph_render_guard] = true
+    begin
+      ActiveSupport::Notifications.subscribed(check, "sql.active_record", &render)
+    ensure
+      Thread.current[:view_graph_render_guard] = nil
+    end
   end
 end

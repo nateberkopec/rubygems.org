@@ -40,12 +40,7 @@ StatsPage::GemRow.prepend(Module.new do
     super()
   end
 end)
-ViewGraph::RenderGuard.singleton_class.prepend(Module.new do
-  define_method(:check) do |template, &render|
-    Rubygem.find_by!(name: first_name) if probe == :cached
-    super(template, &render)
-  end
-end)
+StatsController.before_action { Rubygem.find_by!(name: first_name) if probe == :cached }
 
 { owners: [NoMethodError, "owners"], query: [ViewGraph::RenderGuard::UndeclaredQuery, "Rubygem Load"],
   cached: [ViewGraph::RenderGuard::UndeclaredQuery, "CACHE Rubygem Load"] }.each do |mode, (type, message)|
