@@ -114,7 +114,7 @@ class RubygemsControllerTest < ActionController::TestCase
 
   context "On GET to explore" do
     setup do
-      Rails.cache.delete(RubygemsController::MOST_DEPENDED_ON_CACHE_KEY)
+      Rails.cache.delete(ExplorePage::MOST_DEPENDED_ON_CACHE_KEY)
 
       @old_release = create(:rubygem, name: "old-release", created_at: 30.days.ago)
       create(:version, rubygem: @old_release, created_at: 20.days.ago)
@@ -265,7 +265,7 @@ class RubygemsControllerTest < ActionController::TestCase
 
   context "On GET to explore with no recent gems" do
     setup do
-      Rails.cache.delete(RubygemsController::MOST_DEPENDED_ON_CACHE_KEY)
+      Rails.cache.delete(ExplorePage::MOST_DEPENDED_ON_CACHE_KEY)
       get :explore
     end
 

@@ -87,6 +87,10 @@ class ApplicationController < ActionController::Base
 
   protected
 
+  def render_page(page, template: action_name, **options)
+    RenderQueryGuard.check("#{controller_path}/#{template}") { render template, locals: { page: }, **options }
+  end
+
   def http_basic_authentication_options_valid?(**options)
     options[:password].present? && options[:name].present?
   end

@@ -14,12 +14,12 @@
   </div>
 
   <header class="flex items-center mb-6">
-    <p class="text-xs text-neutral-500 uppercase tracking-wide" data-testid="entries-info"><%= page_entries_info @rubygems %></p>
+    <p class="text-xs text-neutral-500 uppercase tracking-wide" data-testid="entries-info"><%= page_entries_info page.gems %></p>
   </header>
 
-  <% @rubygems.each do |rubygem| %>
+  <% page.gems.each do |rubygem| %>
     <%= render RubygemComponent.new(rubygem:) %>
   <% end %>
 
-  <%= paginate @rubygems, theme: "hammy" %>
+  <%= paginate page.gems, theme: "hammy" %>
 <% end %>

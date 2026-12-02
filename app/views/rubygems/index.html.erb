@@ -9,9 +9,9 @@
     <%= alphabet_directory_link(@letter) %>
   </div>
 
-  <% @gems.each do |rubygem| %>
+  <% page.gems.each do |rubygem| %>
     <%= render RubygemComponent.new(rubygem:) %>
   <% end %>
 
-  <%= paginate @gems, theme: "hammy" %>
+  <%= paginate page.gems, theme: "hammy" %>
 <% end %>

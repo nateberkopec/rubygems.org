@@ -34,9 +34,9 @@
     </div>
 
     <div class="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-      <% if @downloads_count %>
+      <% if page.downloads_count %>
         <div class="flex flex-col items-center gap-1.5 leading-none text-orange-900 dark:text-orange-200">
-          <p class="text-b1 font-bold"><%= number_with_delimiter(@downloads_count) %></p>
+          <p class="text-b1 font-bold"><%= number_with_delimiter(page.downloads_count) %></p>
           <p class="text-b4 font-semibold uppercase tracking-wide"><%= t(".downloads_counting_html") %></p>
         </div>
       <% end %>

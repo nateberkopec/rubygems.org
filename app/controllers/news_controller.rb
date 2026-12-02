@@ -4,33 +4,19 @@ class NewsController < ApplicationController
   before_action -> { set_page Gemcutter::NEWS_MAX_PAGES }
 
   def show
-    @rubygems = Rubygem.preload(:latest_version, :gem_download)
-      .news(Gemcutter::NEWS_DAYS_LIMIT)
-      .page(@page)
-      .per(Gemcutter::NEWS_PER_PAGE)
-    limit_total_count
-    add_breadcrumb t(".title")
+    render_news Rubygem.news(Gemcutter::NEWS_DAYS_LIMIT)
   end
 
   def popular
     @title = t(".title")
-    @rubygems = Rubygem.preload(:latest_version, :gem_download)
-      .popular(Gemcutter::POPULAR_DAYS_LIMIT)
-      .page(@page)
-      .per(Gemcutter::NEWS_PER_PAGE)
-    limit_total_count
-    add_breadcrumb t(".title")
-
-    render :show
+    render_news Rubygem.popular(Gemcutter::POPULAR_DAYS_LIMIT)
   end
 
   private
 
-  def limit_total_count
-    class << @rubygems
-      def total_count
-        Gemcutter::NEWS_MAX_PAGES * Gemcutter::NEWS_PER_PAGE
-      end
-    end
+  def render_news(scope)
+    add_breadcrumb t(".title")
+    gems = scope.page(@page).per(Gemcutter::NEWS_PER_PAGE)
+    render_page GemDirectoryPage.start(scope: gems, total: Gemcutter::NEWS_MAX_PAGES * Gemcutter::NEWS_PER_PAGE), template: :show
   end
 end

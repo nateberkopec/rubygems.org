@@ -8,8 +8,7 @@
     title: t(".just_released.title"),
     description: t(".just_released.description"),
     icon: "history",
-    rubygems: @just_released.map(&:rubygem),
-    versions: @just_released.index_by(&:rubygem_id),
+    rubygems: page.just_released,
     see_all_url: news_path %>
 
   <%= render "explore_section",
@@ -17,15 +16,14 @@
     title: t(".new_gems.title"),
     description: t(".new_gems.description"),
     icon: "auto-awesome",
-    rubygems: @new_gems.map(&:rubygem),
-    versions: @new_gems.index_by(&:rubygem_id) %>
+    rubygems: page.new_gems %>
 
   <%= render "explore_section",
     id: "popular",
     title: t(".popular.title"),
     description: t(".popular.description"),
     icon: "arrow-circle-down",
-    rubygems: @popular,
+    rubygems: page.popular,
     see_all_url: popular_news_path %>
 
   <%= render "explore_section",
@@ -33,16 +31,14 @@
     title: t(".most_depended_on.title"),
     description: t(".most_depended_on.description"),
     icon: "account-tree",
-    rubygems: @most_depended_on,
-    reverse_dependencies_counts: @most_depended_on_counts %>
+    rubygems: page.most_depended_on %>
 
   <%= render "explore_section",
     id: "provenance",
     title: t(".provenance.title"),
     description: t(".provenance.description"),
     icon: "check-circle",
-    rubygems: @with_provenance.map(&:rubygem),
-    versions: @with_provenance.index_by(&:rubygem_id) %>
+    rubygems: page.with_provenance %>
 </div>
 
 <div class="flex justify-center">
