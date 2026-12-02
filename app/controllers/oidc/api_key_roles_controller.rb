@@ -22,7 +22,7 @@ class OIDC::ApiKeyRolesController < ApplicationController
 
   def show
     respond_to do |format|
-      format.json { ViewGraph::RenderGuard.check("oidc/api_key_roles/show.json") { render json: @api_key_role } }
+      format.json { render_page(ApiPayloadPage::Record.start(record: @api_key_role)) { |page| render json: page.body } }
       format.html { render_page OIDC::ApiKeyRolePage.start(user: current_user, record: @api_key_role) }
     end
   end
