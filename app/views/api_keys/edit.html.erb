@@ -2,11 +2,11 @@
 <% add_breadcrumb(@title) %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :settings %>
+  <%= render "dashboards/subject", user: page.user, current: :settings, member: page.member? %>
 <% end %>
 
 <h1 class="text-h2 mb-10"><%= t(".edit_api_key") %></h1>
 
 <%= render CardComponent.new do %>
-  <%= render "form", api_key: @api_key %>
+  <%= render "form", page: %>
 <% end %>

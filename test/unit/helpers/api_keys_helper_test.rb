@@ -37,7 +37,7 @@ class ApiKeysHelperTest < ActionView::TestCase
 
     [
       scope,
-      { class: ApiKeysHelper::CHECKBOX_CLASSES, id: scope, data: },
+      { class: ApiKeysHelper::CHECKBOX_CLASSES, id: scope, checked: false, data: },
       "true",
       "false"
     ]
@@ -45,7 +45,7 @@ class ApiKeysHelperTest < ActionView::TestCase
 
   context "api_key_checkbox" do
     setup do
-      @f = Object.new
+      @f = Struct.new(:object).new(ApiKey.new)
       def @f.check_box(*args)
         args
       end

@@ -15,7 +15,7 @@ module ApiKeysHelper
     data[:exclusive_checkbox_target] = exclusive ? "exclusive" : "inclusive"
     data[:gem_scope_target] = "checkbox" if gem_scope_target
 
-    html_options = { class: CHECKBOX_CLASSES, id: api_scope, data: }
+    html_options = { class: CHECKBOX_CLASSES, id: api_scope, checked: form.object.scopes.include?(api_scope), data: }
     form.check_box api_scope, html_options, "true", "false"
   end
 

@@ -6,7 +6,9 @@ class OIDC::PendingTrustedPublishers::IndexView < ApplicationView
   include Phlex::Rails::Helpers::DistanceOfTimeInWordsToNow
   include Phlex::Rails::Helpers::LinkTo
 
-  prop :trusted_publishers, reader: :public
+  prop :page
+
+  def trusted_publishers = @page.records
 
   def view_template
     self.title = t(".title")
@@ -41,7 +43,7 @@ class OIDC::PendingTrustedPublishers::IndexView < ApplicationView
                "dark:hover:bg-red-500/15 dark:active:bg-red-500/25 transition focus:outline-none"
 
   def subject_sidebar
-    view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :settings })
+    view_context.render(partial: "dashboards/subject", locals: { user: @page.user, member: @page.member?, current: :settings })
   end
 
   def publisher_section(pending_trusted_publisher)

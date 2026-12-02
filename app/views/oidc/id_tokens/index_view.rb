@@ -3,12 +3,9 @@
 class OIDC::IdTokens::IndexView < ApplicationView
   include Phlex::Rails::Helpers::ContentFor
 
-  attr_reader :id_tokens
+  prop :page
 
-  def initialize(id_tokens:)
-    @id_tokens = id_tokens
-    super()
-  end
+  def id_tokens = @page.records
 
   def view_template
     self.title = t(".title")
@@ -35,7 +32,7 @@ class OIDC::IdTokens::IndexView < ApplicationView
 
   def subject_sidebar
     content_for :subject do
-      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile })
+      view_context.render(partial: "dashboards/subject", locals: { user: @page.user, member: @page.member?, current: :profile })
     end
   end
 end

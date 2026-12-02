@@ -2,7 +2,7 @@
 <% add_breadcrumb(@title) %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :settings %>
+  <%= render "dashboards/subject", user: page.user, current: :settings, member: page.member? %>
 <% end %>
 
 <%
@@ -20,10 +20,10 @@
 
 <h1 class="text-h2 mb-10"><%= t(".api_keys") %></h1>
 
-<% if @api_key %>
+<% if page.issued_key %>
   <div class="mb-10 rounded-md border border-green-300 bg-green-50 p-4 text-b3 text-neutral-900 dark:border-green-800 dark:bg-green-900/20 dark:text-white">
     <p class="mb-2"><%= t(".save_key") %></p>
-    <code class="block break-all rounded bg-neutral-100 px-3 py-2 font-mono text-b3 dark:bg-neutral-800"><%= @api_key %></code>
+    <code class="block break-all rounded bg-neutral-100 px-3 py-2 font-mono text-b3 dark:bg-neutral-800"><%= page.issued_key %></code>
   </div>
 <% end %>
 
@@ -34,14 +34,14 @@
 
   <div class="flex">
     <div class="grow mt-8 mb-4 pr-4">
-      <p class="text-b4 text-neutral-600 dark:text-neutral-400"><%= page_entries_info @api_keys, entry_name: "API keys" %></p>
-      <% if @expired_view %>
+      <p class="text-b4 text-neutral-600 dark:text-neutral-400"><%= page_entries_info page.keys, entry_name: "API keys" %></p>
+      <% if page.expired %>
         <%= link_to t(".view_active"), profile_api_keys_path, class: "text-b3 text-orange-500 underline dark:text-orange-400" %>
-      <% elsif @has_expired_keys %>
+      <% elsif page.expired_keys? %>
         <%= link_to t(".view_expired"), profile_api_keys_path(expired: "true"), class: "text-b3 text-orange-500 underline dark:text-orange-400" %>
       <% end %>
     </div>
-    <% unless @expired_view %>
+    <% unless page.expired %>
       <div class="flex-initial mt-6 mb-4">
         <%= button_to t(".reset"), reset_profile_api_keys_path, method: :delete, class: "#{danger_btn} right", data: { confirm: t(".confirm_all") } %>
       </div>
@@ -56,19 +56,19 @@
           <th scope="col" class="<%= th_class %>"><%= t(".scopes") %></th>
           <th scope="col" class="<%= th_class %>"><%= t(".gem") %></th>
           <th scope="col" class="<%= th_class %>"><%= t(".age") %></th>
-          <% if current_user.mfa_enabled? %>
+          <% if page.user.mfa_enabled? %>
             <th scope="col" class="<%= th_class %>"><%= t(".mfa") %></th>
           <% end %>
           <th scope="col" class="<%= th_class %>"><%= t(".last_access") %></th>
           <th scope="col" class="<%= th_class %>"><%= t(".expiration") %></th>
-          <% unless @expired_view %>
+          <% unless page.expired %>
             <th scope="col" class="<%= th_class %>"><span class="sr-only"><%= t(".action") %></span></th>
           <% end %>
         </tr>
       </thead>
       <tbody class="md:divide-y md:divide-neutral-200 md:dark:divide-neutral-800">
-        <% @api_keys.each do |api_key| %>
-          <%= tag.tr class: "block md:table-row border-b border-neutral-200 py-4 dark:border-neutral-800 md:border-0 md:py-0 #{'opacity-60' if api_key.soft_deleted? && !@expired_view}",
+        <% page.keys.each do |api_key| %>
+          <%= tag.tr class: "block md:table-row border-b border-neutral-200 py-4 dark:border-neutral-800 md:border-0 md:py-0 #{'opacity-60' if api_key.soft_deleted? && !page.expired}",
                      data: { testid: ("api-key-invalid-row" if api_key.soft_deleted?) } do %>
             <td data-title="<%= t('.name') %>" class="<%= cell_class %> font-medium text-neutral-900 dark:text-white"><%= api_key.name %></td>
             <td data-title="<%= t('.scopes') %>" class="<%= cell_class %>">
@@ -80,7 +80,7 @@
             </td>
             <td data-title="<%= t('.gem') %>" class="<%= cell_class %>"><%= gem_scope(api_key) %></td>
             <td data-title="<%= t('.age') %>" class="<%= cell_class %> text-neutral-700 dark:text-neutral-300"><%= time_ago_in_words(api_key.created_at) %></td>
-            <% if current_user.mfa_enabled? %>
+            <% if page.user.mfa_enabled? %>
               <td data-title="<%= t('.mfa') %>" class="<%= cell_class %>">
                 <% if api_key.mfa? %>
                   <%= render TooltipComponent.new(text: t('.mfa_enabled_notice'), trigger_label: t('.mfa')) do %>
@@ -91,7 +91,7 @@
             <% end %>
             <td data-title="<%= t('.last_access') %>" class="<%= cell_class %> text-nowrap text-neutral-700 dark:text-neutral-300"><%= api_key.last_accessed_at&.strftime("%Y-%m-%d %H:%M %Z") %></td>
             <td data-title="<%= t('.expiration') %>" class="<%= cell_class %> text-nowrap text-neutral-700 dark:text-neutral-300"><%= api_key.expires_at&.strftime("%Y-%m-%d %H:%M %Z") %></td>
-            <% unless @expired_view %>
+            <% unless page.expired %>
               <td class="block py-2 align-top md:table-cell md:py-3">
                 <div class="flex gap-2">
                   <% unless api_key.soft_deleted? %>
@@ -107,13 +107,13 @@
     </table>
   </div>
 
-  <div class="mt-4"><%= paginate @api_keys %></div>
+  <div class="mt-4"><%= paginate page.keys %></div>
 
   <div class="mt-8 flex flex-wrap items-center gap-4">
     <%= render ButtonComponent.new(t(".new_key"), new_profile_api_key_path) %>
   </div>
 
-  <% if current_user.oidc_api_key_roles.any? %>
+  <% if page.roles? %>
     <p class="mt-6">
       <%= link_to profile_oidc_api_key_roles_path, class: "text-b3 text-orange-500 underline dark:text-orange-400" do %>
         <%= t("oidc.api_key_roles.index.api_key_roles") %> &rarr;

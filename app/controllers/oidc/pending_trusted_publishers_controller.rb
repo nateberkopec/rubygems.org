@@ -14,18 +14,14 @@ class OIDC::PendingTrustedPublishersController < ApplicationController
     add_breadcrumb(t("breadcrumbs.settings"), edit_settings_path)
     add_breadcrumb(t(".title"))
 
-    render OIDC::PendingTrustedPublishers::IndexView.new(
-      trusted_publishers:
-    )
+    render_page AccountPage::Collection.start(user: current_user, scope: trusted_publishers), view: OIDC::PendingTrustedPublishers::IndexView
   end
 
   def new
     pending_trusted_publisher = current_user.oidc_pending_trusted_publishers.new(trusted_publisher: OIDC::TrustedPublisher::GitHubAction.new)
     add_breadcrumb(t("breadcrumbs.settings"), edit_settings_path)
     add_breadcrumb(t(".title"))
-    render OIDC::PendingTrustedPublishers::NewView.new(
-      pending_trusted_publisher:
-    )
+    render_page AccountPage::Form.start(user: current_user, form: pending_trusted_publisher), view: OIDC::PendingTrustedPublishers::NewView
   end
 
   def create
@@ -39,9 +35,8 @@ class OIDC::PendingTrustedPublishersController < ApplicationController
       redirect_to profile_oidc_pending_trusted_publishers_path, flash: { notice: t(".success") }
     else
       flash.now[:error] = trusted_publisher.errors.full_messages.to_sentence
-      render OIDC::PendingTrustedPublishers::NewView.new(
-        pending_trusted_publisher: trusted_publisher
-      ), status: :unprocessable_content
+      render_page AccountPage::Form.start(user: current_user, form: trusted_publisher), view: OIDC::PendingTrustedPublishers::NewView,
+status: :unprocessable_content
     end
   end
 

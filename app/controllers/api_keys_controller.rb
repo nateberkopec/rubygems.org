@@ -12,17 +12,14 @@ class ApiKeysController < ApplicationController
   verify_session_before
 
   def index
-    @api_key = session.delete(:api_key)
-    @expired_view = params[:expired] == "true"
-    api_keys = current_user.api_keys.not_oidc
-    @has_expired_keys = api_keys.expired.exists?
-    scope = @expired_view ? api_keys.expired.order(expires_at: :desc, id: :desc) : api_keys.unexpired
-    @api_keys = scope.preload(ownership: :rubygem).page(@page)
-    redirect_to new_profile_api_key_path if !@expired_view && @api_keys.empty? && !@has_expired_keys
+    page = ApiKeysPage.start(user: current_user, issued_key: session.delete(:api_key), expired: params[:expired] == "true", number: @page)
+    return redirect_to new_profile_api_key_path if !page.expired && page.keys.empty? && !page.expired_keys?
+    render_page page
   end
 
   def new
     @api_key = current_user.api_keys.build
+    render_form :new
   end
 
   def edit
@@ -32,7 +29,7 @@ class ApiKeysController < ApplicationController
             elsif @api_key.expired?
               t(".expired_key")
             end
-    return if error.blank?
+    return render_form(:edit) if error.blank?
 
     flash[:error] = error
     redirect_to profile_api_keys_path
@@ -46,7 +43,7 @@ class ApiKeysController < ApplicationController
     if @api_key.errors.present?
       flash.now[:error] = @api_key.errors.full_messages.to_sentence
       @api_key = current_user.api_keys.build(api_key_create_params.merge(rubygem_id: nil))
-      return render :new
+      return render_form :new
     end
 
     if @api_key.save
@@ -56,7 +53,7 @@ class ApiKeysController < ApplicationController
       redirect_to profile_api_keys_path, flash: { notice: t(".success") }
     else
       flash.now[:error] = @api_key.errors.full_messages.to_sentence
-      render :new
+      render_form :new
     end
   end
 
@@ -66,14 +63,14 @@ class ApiKeysController < ApplicationController
 
     if @api_key.errors.present?
       flash.now[:error] = @api_key.errors.full_messages.to_sentence
-      return render :edit
+      return render_form :edit
     end
 
     if @api_key.save
       redirect_to profile_api_keys_path, flash: { notice: t(".success") }
     else
       flash.now[:error] = @api_key.errors.full_messages.to_sentence
-      render :edit
+      render_form :edit
     end
   end
 
@@ -100,6 +97,10 @@ class ApiKeysController < ApplicationController
   end
 
   private
+
+  def render_form(template)
+    render_page ApiKeysPage::Form.start(user: current_user, form: @api_key), template:
+  end
 
   def verify_session_redirect_path
     case action_name

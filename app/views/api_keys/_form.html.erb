@@ -11,7 +11,7 @@
                 "dark:bg-orange-500 dark:hover:bg-orange-700 dark:active:bg-orange-700 transition focus:outline-none"
 %>
 
-<%= form_with model: [:profile, @api_key], data: { controller: "exclusive-checkbox gem-scope" }, class: "flex flex-col gap-8" do |f| %>
+<%= form_with model: [:profile, page.form], data: { controller: "exclusive-checkbox gem-scope" }, class: "flex flex-col gap-8" do |f| %>
   <div>
     <%= f.label :name, t("api_keys.index.name"), class: label_class %>
     <%= f.text_field :name, class: field_class, autocomplete: :off, disabled: f.object.persisted? %>
@@ -44,7 +44,7 @@
   <div>
     <%= f.label :rubygem_id, t(".rubygem_scope"), class: label_class %>
     <p class="mb-2 text-b4 text-neutral-600 dark:text-neutral-400"><%= t(".rubygem_scope_info") %></p>
-    <%= f.collection_select :rubygem_id, current_user.rubygems.by_name, :id, :name, { include_blank: t("api_keys.all_gems") }, selected: :rubygem_id, class: field_class, data: { gem_scope_target: "selector" } %>
+    <%= f.collection_select :rubygem_id, page.gems, :id, :name, { include_blank: t("api_keys.all_gems"), selected: page.selected_gem_id }, class: field_class, data: { gem_scope_target: "selector" } %>
   </div>
 
   <div>
@@ -52,7 +52,7 @@
     <%= f.datetime_field :expires_at, min: 5.minutes.from_now, include_seconds: false, class: field_class, disabled: f.object.persisted? %>
   </div>
 
-  <% unless current_user.mfa_disabled? || current_user.mfa_ui_and_api? %>
+  <% unless page.user.mfa_disabled? || page.user.mfa_ui_and_api? %>
     <fieldset>
       <legend class="<%= label_class %>"><%= t(".multifactor_auth") %></legend>
       <div class="flex items-center gap-2">

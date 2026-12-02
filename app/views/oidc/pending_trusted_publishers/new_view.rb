@@ -7,7 +7,9 @@ class OIDC::PendingTrustedPublishers::NewView < ApplicationView
   include Phlex::Rails::Helpers::OptionsForSelect
   include Phlex::Rails::Helpers::SelectTag
 
-  prop :pending_trusted_publisher, reader: :public
+  prop :page
+
+  def pending_trusted_publisher = @page.form
 
   def view_template
     self.title = t(".title")
@@ -63,6 +65,6 @@ class OIDC::PendingTrustedPublishers::NewView < ApplicationView
   end
 
   def subject_sidebar
-    view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :settings })
+    view_context.render(partial: "dashboards/subject", locals: { user: @page.user, member: @page.member?, current: :settings })
   end
 end

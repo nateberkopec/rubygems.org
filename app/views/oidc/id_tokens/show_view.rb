@@ -5,7 +5,9 @@ class OIDC::IdTokens::ShowView < ApplicationView
   include Phlex::Rails::Helpers::LinkTo
   include Phlex::Rails::Helpers::ContentFor
 
-  prop :id_token, reader: :public
+  prop :page
+
+  def id_token = @page.record
 
   def view_template # rubocop:disable Metrics/AbcSize
     self.title = t(".title")
@@ -32,7 +34,7 @@ class OIDC::IdTokens::ShowView < ApplicationView
 
   def subject_sidebar
     content_for :subject do
-      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile })
+      view_context.render(partial: "dashboards/subject", locals: { user: @page.user, member: @page.member?, current: :profile })
     end
   end
 

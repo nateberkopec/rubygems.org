@@ -318,6 +318,7 @@ class ApiKeysControllerTest < ActionController::TestCase
       should respond_with :success
 
       should "render edit api key form" do
+        assert_nil @api_key.reload.last_accessed_at
         assert page.has_content? "Edit API key"
         assert_select "form input#api_key_name[value=?]", "ci-key"
       end
