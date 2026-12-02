@@ -4,10 +4,10 @@ class OIDC::Providers::IndexView < ApplicationView
   include Phlex::Rails::Helpers::LinkTo
   include Phlex::Rails::Helpers::ContentFor
 
-  attr_reader :providers
+  delegate :providers, to: :@page
 
-  def initialize(providers:)
-    @providers = providers
+  def initialize(page:)
+    @page = page
     super()
   end
 
@@ -35,7 +35,7 @@ class OIDC::Providers::IndexView < ApplicationView
           providers.each do |provider|
             tr(class: "text-sm") do
               td(data: { title: "Issuer" }) do
-                link_to provider.issuer, profile_oidc_provider_path(provider), class: LINK_CLASSES
+                link_to provider.issuer, profile_oidc_provider_path(provider.id), class: LINK_CLASSES
               end
             end
           end
@@ -53,7 +53,7 @@ class OIDC::Providers::IndexView < ApplicationView
 
   def subject_sidebar
     content_for :subject do
-      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile })
+      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile, member: @page.member? })
     end
   end
 end

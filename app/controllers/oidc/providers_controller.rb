@@ -14,8 +14,8 @@ class OIDC::ProvidersController < ApplicationController
     add_breadcrumb(t("breadcrumbs.settings"), edit_settings_path)
     add_breadcrumb(t(".title"))
 
-    providers = OIDC::Provider.strict_loading.page(@page)
-    render OIDC::Providers::IndexView.new(providers:)
+    page = OIDC::ProviderPage::Index.start(user: current_user, number: @page)
+    render_page page, view: OIDC::Providers::IndexView
   end
 
   def show
@@ -23,7 +23,7 @@ class OIDC::ProvidersController < ApplicationController
     add_breadcrumb(t("oidc.providers.index.title"), profile_oidc_providers_path)
     add_breadcrumb(@provider.issuer)
 
-    render OIDC::Providers::ShowView.new(provider: @provider)
+    render_page OIDC::ProviderPage::Show.start(user: current_user, provider: @provider), view: OIDC::Providers::ShowView
   end
 
   private

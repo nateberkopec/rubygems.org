@@ -8,11 +8,10 @@ class NotifiersController < ApplicationController
   layout "subject"
 
   def show
-    @ownerships = current_user.ownerships.by_indexed_gem_name.includes(:rubygem)
-    @memberships = current_user.memberships.confirmed.by_organization_handle.includes(:organization)
     @title = t(".title")
     add_breadcrumb(t("breadcrumbs.settings"), edit_settings_path)
     add_breadcrumb(@title)
+    render_page NotificationSettingsPage.start(user: current_user)
   end
 
   def update

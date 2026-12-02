@@ -1,5 +1,5 @@
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :settings %>
+  <%= render "dashboards/subject", user: current_user, current: :settings, member: page.member? %>
 <% end %>
 
 <% radio_label = "flex items-center gap-3 text-b2 text-neutral-900 dark:text-white cursor-pointer"
@@ -14,14 +14,14 @@
     <p class="text-b2 text-neutral-700 dark:text-neutral-300"><%= t('.info') %></p>
   </div>
 
-  <% if @ownerships.any? || @memberships.any? %>
+  <% if page.ownerships.any? || page.memberships.any? %>
     <%= form_tag notifier_path, method: :put do %>
-      <% if @ownerships.any? %>
+      <% if page.ownerships.any? %>
         <h2 class="text-h3 mb-4"><%= t('.gems_heading') %></h2>
         <div class="divide-y divide-neutral-200 dark:divide-neutral-800 mb-8">
-          <% @ownerships.each do |ownership| %>
+          <% page.ownerships.each do |ownership| %>
             <section class="py-4 first:pt-0 last:pb-0">
-              <h3 class="text-h4 mb-4"><%= ownership.rubygem.name %></h3>
+              <h3 class="text-h4 mb-4"><%= ownership.name %></h3>
 
               <div class="flex flex-col gap-8 sm:flex-row">
                 <fieldset class="flex-1">
@@ -57,13 +57,13 @@
         </div>
       <% end %>
 
-      <% if @memberships.any? %>
+      <% if page.memberships.any? %>
         <h2 class="text-h3 mb-2"><%= t('.organizations_heading') %></h2>
         <p class="text-b2 text-neutral-700 dark:text-neutral-300 mb-4"><%= t('.organization_info') %></p>
         <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
-          <% @memberships.each do |membership| %>
+          <% page.memberships.each do |membership| %>
             <section class="py-4 first:pt-0 last:pb-0">
-              <h3 class="text-h4 mb-4"><%= membership.organization.handle %></h3>
+              <h3 class="text-h4 mb-4"><%= membership.handle %></h3>
 
               <fieldset>
                 <legend class="<%= c.sub_heading_classes %> mb-2"><%= t('.push_heading') %></legend>

@@ -4,10 +4,10 @@ class OIDC::Providers::ShowView < ApplicationView
   include Phlex::Rails::Helpers::LinkTo
   include Phlex::Rails::Helpers::ContentFor
 
-  attr_reader :provider
+  delegate :provider, to: :@page
 
-  def initialize(provider:)
-    @provider = provider
+  def initialize(page:)
+    @page = page
     super()
   end
 
@@ -32,7 +32,7 @@ class OIDC::Providers::ShowView < ApplicationView
 
       h3(class: HEADING) { "Roles" }
       div(class: "mt-1") do
-        api_key_roles = current_user.oidc_api_key_roles.where(provider:).page(0).per(10)
+        api_key_roles = @page.roles
         header(class: "flex items-center py-4") do
           p(class: HEADING) { plain page_entries_info(api_key_roles) }
         end
@@ -49,7 +49,7 @@ class OIDC::Providers::ShowView < ApplicationView
 
   def subject_sidebar
     content_for :subject do
-      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile })
+      view_context.render(partial: "dashboards/subject", locals: { user: current_user, current: :profile, member: @page.member? })
     end
   end
 
