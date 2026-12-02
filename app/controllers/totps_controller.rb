@@ -10,14 +10,14 @@ class TotpsController < ApplicationController
   before_action :require_totp_enabled, only: :destroy
   before_action :seed_and_expire, only: :create
   before_action :disable_cache, only: %i[new]
-  helper_method :issuer
 
   def new
     @seed = ROTP::Base32.random_base32
     session[:totp_seed] = @seed
     session[:totp_seed_expire] = Gemcutter::MFA_KEY_EXPIRY.from_now.utc.to_i
     text = ROTP::TOTP.new(@seed, issuer: issuer).provisioning_uri(current_user.email)
-    @qrcode_svg = RQRCode::QRCode.new(text, level: :l).as_svg(module_size: 6).html_safe # rubocop:disable Rails/OutputSafety
+    qr = RQRCode::QRCode.new(text, level: :l).as_svg(module_size: 6).html_safe # rubocop:disable Rails/OutputSafety
+    render_page AuthenticationPage::Totp.new("#{issuer}:#{current_user.email}", @seed, qr)
   end
 
   def create

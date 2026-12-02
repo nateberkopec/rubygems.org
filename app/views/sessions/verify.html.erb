@@ -18,8 +18,8 @@
       <%= render ButtonComponent.new(t(".confirm"), type: :submit, color: :primary, data: { disable_with: t("form_disable_with") }) %>
     <% end %>
 
-    <% if @user.webauthn_enabled? %>
-        <%= render "multifactor_auths/webauthn_prompt" %>
+    <% if page.challenge %>
+        <%= render "multifactor_auths/webauthn_prompt", challenge: page.challenge %>
     <% end %>
   </div>
 </div>

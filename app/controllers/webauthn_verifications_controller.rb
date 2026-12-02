@@ -14,9 +14,9 @@ class WebauthnVerificationsController < ApplicationController
     port = params[:port]
     return redirect_to root_path, alert: t(".no_port") unless port
     return redirect_to root_path, alert: t(".invalid_port") unless valid_port?(port)
-    return redirect_to root_path, alert: t(".no_webauthn_devices") if @user.webauthn_credentials.blank?
-
-    setup_webauthn_authentication(form_url: authenticate_webauthn_verification_path, session_options: { "port" => port })
+    challenge = setup_webauthn_authentication(form_url: authenticate_webauthn_verification_path, session_options: { "port" => port })
+    return redirect_to root_path, alert: t(".no_webauthn_devices") unless challenge
+    render_page AuthenticationPage::CliPrompt.new(challenge, @user.name)
   end
 
   def authenticate
@@ -38,9 +38,14 @@ class WebauthnVerificationsController < ApplicationController
                 allow_other_host: true)
   end
 
+  def successful_verification
+    render_page
+  end
+
   def failed_verification
-    @message = params.permit(:error).fetch(:error, "")
-    logger.info("WebAuthn Verification failed", error: @message)
+    message = params.permit(:error).fetch(:error, "")
+    logger.info("WebAuthn Verification failed", error: message)
+    render_page AuthenticationPage::Failure.new(message)
   end
 
   private

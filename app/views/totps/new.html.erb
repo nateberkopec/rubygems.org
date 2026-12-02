@@ -7,15 +7,15 @@
 
     <div class="flex justify-center mb-6">
       <div class="bg-white p-4 rounded-lg">
-        <%= @qrcode_svg %>
+        <%= page.qr %>
       </div>
     </div>
 
     <p class="text-b2 text-neutral-700 dark:text-neutral-300 mb-4"><%= t('.scan_prompt') %></p>
 
     <div class="text-b2 text-neutral-700 dark:text-neutral-300 mb-8 space-y-1">
-      <p><%= t('.account', account: "#{issuer}:#{current_user.email}") %></p>
-      <p id="otp-key"><%= t('.key', key: @seed.chars.each_slice(4).map(&:join).join(' ')) %></p>
+      <p><%= t('.account', account: page.account) %></p>
+      <p id="otp-key"><%= t('.key', key: page.seed.chars.each_slice(4).map(&:join).join(' ')) %></p>
       <p><%= t('.time_based') %></p>
     </div>
 

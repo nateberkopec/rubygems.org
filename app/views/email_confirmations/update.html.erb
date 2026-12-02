@@ -8,15 +8,15 @@
 
     <div class="bg-neutral-100 dark:bg-neutral-900 rounded-lg p-5 mb-6">
       <p class="text-neutral-700 dark:text-neutral-300 text-sm mb-2">
-        <%= @user.email_confirmed? ? t(".new_email_label") : t(".email_label") %>
+        <%= page.confirmed ? t(".new_email_label") : t(".email_label") %>
       </p>
       <p class="text-orange-600 dark:text-orange-400 font-semibold break-all" data-testid="email-confirmation-target">
-        <%= obfuscate_email(@user.email_confirmation_email) %>
+        <%= obfuscate_email(page.email) %>
       </p>
     </div>
 
     <%= form_with url: confirm_email_confirmations_path, data: { turbo: false } do %>
-      <%= hidden_field_tag :confirmation, session[:email_confirmation_id], id: nil %>
+      <%= hidden_field_tag :confirmation, page.binding_id, id: nil %>
       <%= render ButtonComponent.new(t(".submit"), type: :submit, color: :primary) %>
     <% end %>
   </div>

@@ -14,20 +14,20 @@
   <div class="max-w-lg w-full bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-md p-10">
     <h1 class="text-xl font-semibold text-neutral-900 dark:text-white mb-6"><%= t("multifactor_authentication") %></h1>
 
-    <% if @user.webauthn_enabled? %>
-      <%= render "multifactor_auths/webauthn_prompt" %>
+    <% if page.challenge %>
+      <%= render "multifactor_auths/webauthn_prompt", challenge: page.challenge %>
     <% end %>
 
-    <% if @user.totp_enabled? || @user.webauthn_only_with_recovery? %>
-      <div class="<%= "mt-8 pt-8 border-t border-neutral-200 dark:border-neutral-800" if @user.webauthn_enabled? %>">
+    <% if page.totp || page.recovery %>
+      <div class="<%= "mt-8 pt-8 border-t border-neutral-200 dark:border-neutral-800" if page.challenge %>">
         <h2 class="text-b1 font-semibold text-neutral-900 dark:text-white mb-2">
-          <%= @user.totp_enabled? ? t(".otp_code") : t(".recovery_code") %>
+          <%= page.totp ? t(".otp_code") : t(".recovery_code") %>
         </h2>
         <p class="mb-4 text-b3 text-neutral-700 dark:text-neutral-300"><%= t(".recovery_code_html") %></p>
 
-        <%= form_tag @otp_verification_url, method: :post do %>
+        <%= form_tag page.otp_url, method: :post do %>
           <div class="mb-6">
-            <% if @user.totp_enabled? %>
+            <% if page.totp %>
               <%= label_tag :otp, t(".otp_or_recovery"), class: label_class %>
               <%= text_field_tag :otp, "", class: field_class, autofocus: true, autocomplete: "one-time-code" %>
             <% else %>

@@ -7,19 +7,19 @@ class TestWebauthnAuthenticationController < ApplicationController
 
   def prompt
     @user = User.find(params[:user_id])
-    setup_webauthn_authentication(form_url: test_webauthn_authenticate_path)
+    prompt = setup_webauthn_authentication(form_url: test_webauthn_authenticate_path)
 
-    render json: { webauthn_options: @webauthn_options.to_json, webauthn_verification_url: @webauthn_verification_url }
+    render json: { webauthn_options: prompt&.options.to_json, webauthn_verification_url: prompt&.url }
   end
 
   def prompt_with_session_options
     @user = User.find(params[:user_id])
-    setup_webauthn_authentication(
+    prompt = setup_webauthn_authentication(
       form_url: test_webauthn_authenticate_path,
       session_options: { "foo" => "bar", "baz" => "qux" }
     )
 
-    render json: { webauthn_options: @webauthn_options.to_json, webauthn_verification_url: @webauthn_verification_url }
+    render json: { webauthn_options: prompt&.options.to_json, webauthn_verification_url: prompt&.url }
   end
 
   def authenticate

@@ -7,10 +7,10 @@
     <% if Gemcutter::ENABLE_DEVELOPMENT_LOG_IN %>
       <div class="mb-8">
         <ul>
-          <% User.all.order(id: :asc).each do |user| %>
+          <% page.development_users.each do |id, handle| %>
             <li>
               <span class="text-b3 text-orange-500 underline dark:text-orange-400">
-                <%= link_to "login as #{user.handle}", controller: :sessions, action: "development_log_in_as", user_id: user.id %>
+                <%= link_to "login as #{handle}", controller: :sessions, action: "development_log_in_as", user_id: id %>
               </span>
             </li>
           <% end %>
@@ -45,7 +45,7 @@
       <%= render ButtonComponent.new(t("sign_in"), type: :submit, color: :primary) %>
     <% end %>
 
-    <%= render "multifactor_auths/webauthn_prompt" %>
+    <%= render "multifactor_auths/webauthn_prompt", challenge: page.challenge %>
 
   </div>
 </div>

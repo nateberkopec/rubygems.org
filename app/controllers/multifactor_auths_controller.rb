@@ -29,14 +29,15 @@ class MultifactorAuthsController < ApplicationController
   end
 
   def recovery
-    @mfa_recovery_codes = session[:show_recovery_codes]
-    if @mfa_recovery_codes.nil?
+    codes = session[:show_recovery_codes]
+    if codes.nil?
       redirect_to edit_settings_path
       flash[:error] = t(".already_generated")
       return
     end
-    @continue_path = session.fetch("mfa_redirect_uri", edit_settings_path)
+    continue_path = session.fetch("mfa_redirect_uri", edit_settings_path)
     session.delete("mfa_redirect_uri")
+    render_page AuthenticationPage::Recovery.new(codes, continue_path)
   ensure
     session.delete(:show_recovery_codes)
   end

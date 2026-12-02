@@ -7,17 +7,17 @@
       <%= t('.title') %>
     </h1>
 
-    <% if @compromised %>
+    <% if page.compromised %>
       <%= render AlertComponent.new(style: :alert) do %>
         <span class="font-semibold"><%= t('.compromised_heading') %></span>
         <span class="block mt-1 text-sm"><%= t('.compromised_explanation_html') %></span>
       <% end %>
     <% end %>
 
-    <% if @user&.errors&.any? %>
+    <% if page.errors.any? %>
       <div class="mb-6 rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950 p-4">
         <ul class="space-y-1">
-          <% @user.errors.full_messages.each do |message| %>
+          <% page.errors.each do |message| %>
             <li class="flex items-start gap-2 text-sm text-red-700 dark:text-red-300">
               <%= icon_tag "error", size: 4, class: "fill-red-500 dark:fill-red-400 mt-0.5 flex-shrink-0" %>
               <span><%= message %></span>

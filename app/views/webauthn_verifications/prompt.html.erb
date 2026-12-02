@@ -4,13 +4,13 @@
   <div class="max-w-lg w-full bg-white dark:bg-black border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-md p-10">
     <h1 class="text-xl font-semibold text-neutral-900 dark:text-white mb-6"><%= t(".title") %></h1>
 
-    <% if @user.webauthn_enabled? %>
+    <% if page.challenge %>
       <h2 class="font-bold text-b2 text-neutral-900 dark:text-white mb-4">
-        <%= t(".authenticating_as") %> <%= @user.name %>
+        <%= t(".authenticating_as") %> <%= page.name %>
       </h2>
       <p class="mb-6 text-b3 text-neutral-700 dark:text-neutral-300"><%= t("settings.edit.webauthn_credential_note") %></p>
 
-      <%= form_tag @webauthn_verification_url, method: :post, class: "js-webauthn-session-cli--form", data: { options: @webauthn_options.to_json } do %>
+      <%= form_tag page.challenge.url, method: :post, class: "js-webauthn-session-cli--form", data: { options: page.challenge.options.to_json } do %>
         <p hidden class="js-webauthn-session-cli--error mb-3 text-b3 text-red-600 dark:text-red-400"></p>
 
         <%= submit_tag t(".authenticate"),

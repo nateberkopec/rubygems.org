@@ -7,6 +7,7 @@ class UsersController < ApplicationController
   def new
     @user = User.new
     flash.now[:alert] = t(".registration_disabled") unless signup_enabled?
+    render_registration
   end
 
   def create
@@ -22,7 +23,7 @@ class UsersController < ApplicationController
       flash[:notice] = t(".email_sent")
       redirect_back_or_to root_path
     else
-      render template: "users/new", status: :unprocessable_content
+      render_registration status: :unprocessable_content
     end
   end
 
@@ -31,13 +32,16 @@ class UsersController < ApplicationController
   def signup_enabled?
     Clearance.configuration.allow_sign_up?
   end
-  helper_method :signup_enabled?
+
+  def render_registration(status: :ok)
+    render_page AuthenticationPage::Registration.new(@user, signup_enabled?), template: :new, status:
+  end
 
   def reject_disabled_signup
     return if signup_enabled?
     @user = User.new
     flash.now[:alert] = t("users.new.registration_disabled")
-    render template: "users/new", status: :forbidden
+    render_registration status: :forbidden
   end
 
   PERMITTED_USER_PARAMS = %i[

@@ -9,7 +9,6 @@ class SessionsController < Clearance::SessionsController
   before_action :redirect_to_signin, unless: :signed_in?, only: %i[verify webauthn_authenticate authenticate]
   before_action :redirect_to_new_mfa, if: :mfa_required_not_yet_enabled?, only: %i[verify webauthn_authenticate authenticate]
   before_action :redirect_to_settings_strong_mfa_required, if: :mfa_required_weak_level_enabled?, only: %i[verify webauthn_authenticate authenticate]
-  before_action :webauthn_new_setup, only: :new
 
   before_action :clear_compromised_password_session_state, only: %i[create webauthn_full_create]
   before_action :ensure_not_blocked, only: %i[create]
@@ -21,6 +20,10 @@ class SessionsController < Clearance::SessionsController
   before_action :validate_webauthn, only: %i[webauthn_create]
   after_action :delete_mfa_session, only: %i[webauthn_create webauthn_full_create otp_create]
   after_action :delete_session_verification, only: :destroy
+
+  def new
+    render_sign_in
+  end
 
   def create
     do_login(two_factor_label: nil, two_factor_method: nil, authentication_method: "password")
@@ -38,8 +41,7 @@ class SessionsController < Clearance::SessionsController
 
     if @user.blocked_email
       flash.now.alert = t("sessions.create.account_blocked")
-      webauthn_new_setup
-      render template: "sessions/new", status: :unauthorized
+      render_sign_in(status: :unauthorized)
     else
       do_login(two_factor_label: user_webauthn_credential.nickname, two_factor_method: nil, authentication_method: "webauthn")
     end
@@ -52,7 +54,7 @@ class SessionsController < Clearance::SessionsController
 
   def verify
     @user = current_user
-    setup_webauthn_authentication(form_url: webauthn_authenticate_session_path)
+    render_verification
   end
 
   def authenticate
@@ -61,8 +63,7 @@ class SessionsController < Clearance::SessionsController
       mark_verified
     else
       flash.now[:alert] = t("profiles.request_denied")
-      setup_webauthn_authentication(form_url: webauthn_authenticate_session_path)
-      render :verify, status: :unauthorized
+      render_verification(status: :unauthorized)
     end
   end
 
@@ -72,8 +73,7 @@ class SessionsController < Clearance::SessionsController
       mark_verified
     else
       flash.now[:alert] = @webauthn_error
-      setup_webauthn_authentication(form_url: webauthn_authenticate_session_path)
-      render :verify, status: :unauthorized
+      render_verification(status: :unauthorized)
     end
   end
 
@@ -130,8 +130,7 @@ class SessionsController < Clearance::SessionsController
   def login_failure(message)
     StatsD.increment "login.failure"
     flash.now.alert = message
-    webauthn_new_setup
-    render "sessions/new", status: :unauthorized
+    render_sign_in(status: :unauthorized)
   end
 
   def webauthn_failure
@@ -228,8 +227,7 @@ class SessionsController < Clearance::SessionsController
     return unless user&.blocked_email
 
     flash.now.alert = t(".account_blocked")
-    webauthn_new_setup
-    render template: "sessions/new", status: :unauthorized
+    render_sign_in(status: :unauthorized)
   end
 
   def clear_compromised_password_session_state
@@ -249,16 +247,16 @@ class SessionsController < Clearance::SessionsController
     StatsD.distribution("login.mfa.#{mfa_type}.duration", duration)
   end
 
-  def webauthn_new_setup
-    @webauthn_options = WebAuthn::Credential.options_for_get(
-      user_verification: "discouraged"
-    )
+  def render_verification(status: :ok)
+    challenge = setup_webauthn_authentication(form_url: webauthn_authenticate_session_path)
+    render_page AuthenticationPage::Verification.new(challenge), template: :verify, status:
+  end
 
-    @webauthn_verification_url = webauthn_full_create_session_path
-
-    session[:webauthn_authentication] = {
-      "challenge" => @webauthn_options.challenge
-    }
+  def render_sign_in(status: :ok)
+    options = WebAuthn::Credential.options_for_get(user_verification: "discouraged")
+    session[:webauthn_authentication] = { "challenge" => options.challenge }
+    challenge = AuthenticationPage::Challenge.new(webauthn_full_create_session_path, options)
+    render_page AuthenticationPage::SignIn.start(challenge:), template: "sessions/new", status:
   end
 
   def delete_session_verification

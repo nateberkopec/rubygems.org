@@ -9,8 +9,8 @@
       <%= link_to t('.have_account'), sign_in_path, class: "text-b3 text-orange-500 underline dark:text-orange-400" %>
     </div>
 
-    <% if signup_enabled? %>
-      <%= form_for @user do |form| %>
+    <% if page.enabled %>
+      <%= form_for page.form do |form| %>
         <%= render partial: '/users/form', object: form %>
 
         <p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400">

@@ -18,6 +18,7 @@ class EmailConfirmationsController < ApplicationController
   after_action :delete_mfa_expiry_session, only: %i[otp_update webauthn_update]
 
   def new
+    render_page
   end
 
   # used to resend confirmation mail for email validation
@@ -32,7 +33,7 @@ class EmailConfirmationsController < ApplicationController
   end
 
   def update
-    render :update
+    render_page AuthenticationPage::Confirmation.new(@user.email_confirmation_email, @user.email_confirmed?, session.fetch(:email_confirmation_id))
   end
 
   def confirm

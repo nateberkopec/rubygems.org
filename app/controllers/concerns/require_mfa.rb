@@ -21,10 +21,11 @@ module RequireMfa
   end
 
   def prompt_mfa(alert: nil, status: :ok)
-    @otp_verification_url = otp_verification_url
-    setup_webauthn_authentication form_url: webauthn_verification_url
+    challenge = setup_webauthn_authentication(form_url: webauthn_verification_url)
+    page = AuthenticationPage::SecondFactor.new(challenge, otp_verification_url, @user.totp_enabled?,
+challenge.present? && @user.mfa_hashed_recovery_codes.present?)
     flash.now.alert = alert if alert
-    render template: "multifactor_auths/prompt", status:
+    render_page page, template: "multifactor_auths/prompt", status:
   end
 
   def otp_param

@@ -6,12 +6,12 @@ module WebauthnVerifiable
   def setup_webauthn_authentication(form_url:, session_options: {})
     return if @user.webauthn_credentials.none?
 
-    @webauthn_options = @user.webauthn_options_for_get
-    @webauthn_verification_url = form_url
+    options = @user.webauthn_options_for_get
 
     session[:webauthn_authentication] = {
-      "challenge" => @webauthn_options.challenge
+      "challenge" => options.challenge
     }.merge(session_options)
+    AuthenticationPage::Challenge.new(form_url, options)
   end
 
   def webauthn_credential_verified?

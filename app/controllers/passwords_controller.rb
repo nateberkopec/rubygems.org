@@ -17,7 +17,7 @@ class PasswordsController < ApplicationController
   before_action :validate_password_reset_verification, only: :update
 
   def new
-    render :new
+    render_page
   end
 
   def edit
@@ -36,7 +36,7 @@ class PasswordsController < ApplicationController
       ::PasswordMailer.change_password(user).deliver_later
     end
 
-    render :create, status: :accepted
+    render_page status: :accepted
   end
 
   def update
@@ -49,9 +49,8 @@ class PasswordsController < ApplicationController
       flash[:notice] = t(".success")
       redirect_to signed_in? ? dashboard_path : sign_in_path
     when :invalid_password
-      set_compromised_flag
       flash.now[:alert] = t(".failure")
-      render :edit, status: :unprocessable_content
+      render_reset_form status: :unprocessable_content
     else
       login_failure(t("passwords.edit.token_failure"))
     end
@@ -71,8 +70,7 @@ class PasswordsController < ApplicationController
     return require_mfa if password_reset_requires_mfa?
 
     mark_password_reset_verified unless password_reset_verification_active?
-    set_compromised_flag
-    render :edit
+    render_reset_form
   end
 
   def protect_password_reset_response
@@ -81,8 +79,9 @@ class PasswordsController < ApplicationController
     response.headers["Cache-Control"] = "private, no-store"
   end
 
-  def set_compromised_flag
-    @compromised = session[:password_reset_reason] == "compromised"
+  def render_reset_form(status: :ok)
+    page = AuthenticationPage::PasswordReset.new(@user.errors.full_messages.freeze, session[:password_reset_reason] == "compromised")
+    render_page page, template: :edit, status:
   end
 
   def ensure_email_present
@@ -90,7 +89,7 @@ class PasswordsController < ApplicationController
     return if @email.present?
 
     flash.now[:alert] = t(".failure_on_missing_email")
-    render template: "passwords/new", status: :unprocessable_content
+    render_page template: :new, status: :unprocessable_content
   end
 
   def begin_password_reset
