@@ -7,8 +7,8 @@ This experiment gives one `/stats` request an otherwise idle database pool. It m
 The controller starts the graph and passes one read-only object to the template:
 
 ```ruby
-stats = StatsPage.start(page: page_number)
-ViewGraph::RenderGuard.check("stats/index") { render :index, locals: { stats: } }
+page = StatsPage.start(page: page_number)
+render_page page
 ```
 
 A [`ViewGraph`](../gems/view_graph/lib/view_graph.rb) subclass declares its fields. These are the actual declarations for the three totals in [`StatsPage`](../app/models/stats_page.rb):
@@ -19,7 +19,7 @@ fetch(:users) { User.count }
 fetch(:downloads) { GemDownload.total_count }
 ```
 
-The fourth field, `rankings`, takes `|page:|` from `start(page:)`. The template uses `stats.gems` and `stats.rankings.records`; those readers can wait or raise, but cannot schedule a query. Each row exposes only `name`, `slug` and `downloads`. An unknown field raises even if the corresponding Active Record association would have been cached. Explicit SQL from a helper, model or layout on the rendering fiber raises in development/test, including on a query-cache hit. This is a diagnostic, not a sandbox for arbitrary Ruby I/O.
+The fourth field, `rankings`, takes `|page:|` from `start(page:)`. The template uses `page.gems` and `page.rankings.records`; those readers can wait or raise, but cannot schedule a query. Each row exposes only `name`, `slug` and `downloads`. An unknown field raises even if the corresponding Active Record association would have been cached. Explicit SQL from a helper, model or layout on the rendering fiber raises in development/test, including on a query-cache hit. This is a diagnostic, not a sandbox for arbitrary Ruby I/O.
 
 For a genuine dependency, declare the parent field names first, then use `after:`. For example, this declaration joins two parent results without any view read:
 

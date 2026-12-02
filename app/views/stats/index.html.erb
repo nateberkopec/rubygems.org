@@ -20,15 +20,15 @@
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
   <div class="<%= card_class %>">
     <span class="<%= stat_label_class %>"><%= icon_tag("gems", size: 5, class: "fill-orange") %><%= t("stats.index.total_gems") %></span>
-    <span class="<%= stat_count_class %>"><%= number_with_delimiter stats.gems %></span>
+    <span class="<%= stat_count_class %>"><%= number_with_delimiter page.gems %></span>
   </div>
   <div class="<%= card_class %>">
     <span class="<%= stat_label_class %>"><%= icon_tag("account-box", size: 5, class: "fill-orange") %><%= t("stats.index.total_users") %></span>
-    <span class="<%= stat_count_class %>"><%= number_with_delimiter stats.users %></span>
+    <span class="<%= stat_count_class %>"><%= number_with_delimiter page.users %></span>
   </div>
   <div class="<%= card_class %>">
     <span class="<%= stat_label_class %>"><%= icon_tag("arrow-circle-down", size: 5, class: "fill-orange") %><%= t("total_downloads") %></span>
-    <span class="<%= stat_count_class %>"><%= number_with_delimiter stats.downloads %></span>
+    <span class="<%= stat_count_class %>"><%= number_with_delimiter page.downloads %></span>
   </div>
 </div>
 
@@ -37,7 +37,7 @@
     <%= c.title t(".all_time_most_downloaded"), icon: "history" %>
   <% end %>
 
-  <% rankings = stats.rankings %>
+  <% rankings = page.rankings %>
   <p class="text-xs text-neutral-500 uppercase tracking-wide mb-6"><%= page_entries_info rankings, entry_name: "gem" %></p>
 
   <div class="flex flex-col gap-4">
