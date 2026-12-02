@@ -1,11 +1,11 @@
 <%
   add_breadcrumb t("breadcrumbs.dashboard"), dashboard_path
-  add_breadcrumb t("breadcrumbs.org_name", name: @organization.handle), organization_path(@organization)
+  add_breadcrumb t("breadcrumbs.org_name", name: page.organization.handle), organization_path(page.organization)
   add_breadcrumb t("breadcrumbs.create_team")
 %>
 
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :teams %>
+  <%= render "organizations/subject", page:, current: :teams %>
 <% end %>
 
 <h1 class="text-h2 mb-10"><%= t("organizations.show.teams") %></h1>
@@ -15,11 +15,11 @@
     <%= c.title t(".title"), icon: "organizations" %>
   <% end %>
 
-  <%= form_with(model: @team, url: organization_teams_path(@organization), method: :post) do |f| %>
-    <% if @team.errors.any? %>
+  <%= form_with(model: page.team, url: organization_teams_path(page.organization), method: :post) do |f| %>
+    <% if page.team.errors.any? %>
       <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md" data-testid="team-errors">
         <ul class="list-disc pl-5 space-y-1 text-sm text-red-700 dark:text-red-300">
-          <% @team.errors.full_messages.each do |message| %>
+          <% page.team.errors.full_messages.each do |message| %>
             <li><%= message %></li>
           <% end %>
         </ul>

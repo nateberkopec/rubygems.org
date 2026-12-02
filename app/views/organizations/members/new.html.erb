@@ -1,12 +1,12 @@
 <%
   add_breadcrumb "Dashboard", dashboard_path
-  add_breadcrumb t("breadcrumbs.org_name", name: @organization.handle)
-  add_breadcrumb t("breadcrumbs.members"), organization_memberships_path(@organization)
+  add_breadcrumb t("breadcrumbs.org_name", name: page.organization.handle)
+  add_breadcrumb t("breadcrumbs.members"), organization_memberships_path(page.organization)
   add_breadcrumb t("breadcrumbs.invite_member")
 %>
 
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :members %>
+  <%= render "organizations/subject", page:, current: :members %>
 <% end %>
 
 <% @roles = Membership.roles.map { |k,_| [Membership.human_attribute_name("role.#{k}"), k] } %>
@@ -18,8 +18,8 @@
     <%= c.title "Invite Member", icon: "organizations" %>
   <% end %>
 
-  <%= form_with(model: @membership, url: organization_memberships_path(@organization), method: :post, html: { class: "p-6" }) do |f| %>
-    <% if @membership.errors.any? %>
+  <%= form_with(model: page.membership, url: organization_memberships_path(page.organization), method: :post, html: { class: "p-6" }) do |f| %>
+    <% if page.membership.errors.any? %>
       <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
         <div class="flex">
           <div class="flex-shrink-0">
@@ -29,11 +29,11 @@
           </div>
           <div class="ml-3">
             <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
-              <%= pluralize(@membership.errors.count, "error") %> prohibited this membership from being saved:
+              <%= pluralize(page.membership.errors.count, "error") %> prohibited this membership from being saved:
             </h3>
             <div class="mt-2 text-sm text-red-700 dark:text-red-300">
               <ul class="list-disc pl-5 space-y-1">
-                <% @membership.errors.full_messages.each do |message| %>
+                <% page.membership.errors.full_messages.each do |message| %>
                   <li><%= message %></li>
                 <% end %>
               </ul>
@@ -44,7 +44,7 @@
     <% end %>
     <div class="mb-4">
       <%= f.label :user, t(".handle"), class: 'block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2' %>
-      <%= f.text_field :user, value: @membership.user&.handle, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:focus:border-indigo-400", placeholder: "user handle" %>
+      <%= f.text_field :user, value: page.member_user&.handle, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:focus:border-indigo-400", placeholder: "user handle" %>
     </div>
     <div class="mb-4">
       <%= f.label :role, t(".role"), class: 'block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2' %>

@@ -1,7 +1,7 @@
-<% add_breadcrumb t("breadcrumbs.org_name", name: @organization.handle) %>
+<% add_breadcrumb t("breadcrumbs.org_name", name: page.organization.handle) %>
 
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :dashboard %>
+  <%= render "organizations/subject", page:, current: :dashboard %>
 <% end %>
 
 <h1 class="text-h2 mb-10"><%= t("dashboards.show.title") %></h1>
@@ -11,39 +11,19 @@
     <%= c.title t(".history"), icon: :history %>
   <% end %>
 
-  <% if @latest_events.empty? %>
-    <%= prose do %>
-      <i><%= t('.no_history') %></i>
-    <% end %>
-  <% else %>
-    <%= c.scrollable do %>
-      <%= render Card::TimelineComponent.new do |t| %>
-        <% @latest_events.each do |version| %>
-          <%
-            pusher_link = if version.pusher.present?
-              link_to_user(version.pusher)
-            elsif version.pusher_api_key&.owner.present?
-              link_to_pusher(version.pusher_api_key.owner)
-            end
-          %>
-          <%= t.timeline_item(version.authored_at, pusher_link) do %>
-            <div class="flex text-b1 text-neutral-800 dark:text-white"><%= link_to version.rubygem.name, rubygem_path(version.rubygem.slug) %></div>
-            <%= version_number(version) %>
-          <% end %>
-        <% end %>
-      <% end %>
-    <% end %>
+  <%= prose do %>
+    <i><%= t('.no_history') %></i>
   <% end %>
 <% end %>
 
-<%= render GemListComponent.new(title: t(".gems"), count: @gems_count, current: @gem_sort, options: @gem_sort_options, collection: @gems) do |c| %>
-  <% if @gems_count.zero? %>
+<%= render GemListComponent.new(title: t(".gems"), count: page.gem_count, current: page.sort, options: page.sort_options, collection: page.gems) do |c| %>
+  <% if page.gem_count.zero? %>
     <%= prose do %>
       <i><%= t('.no_gems') %></i>
     <% end %>
   <% else %>
     <%= c.divided_list do %>
-      <% @gems.each do |rubygem| %>
+      <% page.gems.each do |rubygem| %>
         <%= c.list_item_to(
           rubygem_path(rubygem.slug),
           title: short_info(rubygem.most_recent_version),
@@ -63,7 +43,7 @@
       <% end %>
     <% end %>
   <% end %>
-  <% if policy(@organization).add_gem? %>
+  <% if page.add_gem? %>
   <div class="pt-6 flex flex-row justify-end" data-turbo="false">
     <%= render ButtonComponent.new t(".transfer"), transfer_rubygems_path, type: :link %>
   </div>
@@ -72,19 +52,19 @@
 
 <%= render CardComponent.new do |c| %>
   <%= c.head do %>
-    <%= c.title t(".members"), icon: "organizations", count: @memberships_count %>
+    <%= c.title t(".members"), icon: "organizations", count: page.memberships.size %>
   <% end %>
-  <% if @memberships.empty? %>
+  <% if page.memberships.empty? %>
     <%= prose do %>
       <i><%= t('.no_members') %></i>
     <% end %>
   <% else %>
     <%= c.divided_list do %>
-      <% @memberships.each do |membership| %>
+      <% page.memberships.each do |membership| %>
         <%= c.list_item_to(profile_path(membership.user.handle)) do %>
           <div class="flex justify-between">
             <p class="text-neutral-800 dark:text-white"><%= membership.user.name %></p>
-            <% if @organization.user_is_member?(current_user) %>
+            <% if page.member? %>
               <% if membership.confirmed? %>
               <p class="text-neutral-500 capitalize"><%= membership.role %></p>
               <% else %>
@@ -96,9 +76,9 @@
       <% end %>
     <% end %>
 
-    <% if policy(@organization).invite_member? %>
+    <% if page.invite? %>
       <div class="pt-6 flex flex-row justify-end">
-        <%= render ButtonComponent.new t(".invite"), new_organization_membership_path(@organization), type: :link %>
+        <%= render ButtonComponent.new t(".invite"), new_organization_membership_path(page.organization), type: :link %>
       </div>
     <% end %>
   <% end %>

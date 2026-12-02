@@ -1,12 +1,12 @@
 <%
   add_breadcrumb "Dashboard", dashboard_path
-  add_breadcrumb t("breadcrumbs.org_name", name: @organization.handle)
-  add_breadcrumb t("breadcrumbs.members"), organization_memberships_path(@organization)
-  add_breadcrumb @membership.user.handle, organization_membership_path(@organization, @membership)
+  add_breadcrumb t("breadcrumbs.org_name", name: page.organization.handle)
+  add_breadcrumb t("breadcrumbs.members"), organization_memberships_path(page.organization)
+  add_breadcrumb page.member_user.handle, organization_membership_path(page.organization, page.membership)
 %>
 
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :members %>
+  <%= render "organizations/subject", page:, current: :members %>
 <% end %>
 
 <% @roles = Membership.roles.map { |k,_| [Membership.human_attribute_name("role.#{k}"), k] } %>
@@ -15,24 +15,24 @@
 
 <%= render CardComponent.new do |c| %>
   <%= c.head do %>
-    <%= c.title @membership.user.handle, icon: "organizations" %>
-    <% if @membership.confirmed? %>
+    <%= c.title page.member_user.handle, icon: "organizations" %>
+    <% if page.membership.confirmed? %>
       <div class="flex flex-col">
-        <p class="text-neutral-500 capitalize">Joined: <%= nice_date_for(@membership.confirmed_at) %></p>
+        <p class="text-neutral-500 capitalize">Joined: <%= nice_date_for(page.membership.confirmed_at) %></p>
       </div>
-    <% elsif @membership.invitation_expired? %>
+    <% elsif page.membership.invitation_expired? %>
       <p class="text-b3 text-red-600 dark:text-red-400">
         <%= t(".invitation_expired", days: Gemcutter::MEMBERSHIP_INVITE_EXPIRES_AFTER.in_days.to_i) %>
       </p>
     <% else %>
       <p class="text-b3 text-neutral-500">
-        <%= t(".invitation_expires_html", time_html: invitation_expiry_tag(@membership)) %>
+        <%= t(".invitation_expires_html", time_html: invitation_expiry_tag(page.membership)) %>
       </p>
     <% end %>
   <% end %>
 
-  <%= form_with(model: @membership, url: organization_membership_path(@organization, @membership), method: :patch) do |f| %>
-      <% if @membership.errors.any? %>
+  <%= form_with(model: page.membership, url: organization_membership_path(page.organization, page.membership), method: :patch) do |f| %>
+      <% if page.membership.errors.any? %>
       <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
         <div class="flex">
           <div class="flex-shrink-0">
@@ -42,11 +42,11 @@
           </div>
           <div class="ml-3">
             <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
-              <%= pluralize(@membership.errors.count, "error") %> prohibited this membership from being saved:
+              <%= pluralize(page.membership.errors.count, "error") %> prohibited this membership from being saved:
             </h3>
             <div class="mt-2 text-sm text-red-700 dark:text-red-300">
               <ul class="list-disc pl-5 space-y-1">
-                <% @membership.errors.full_messages.each do |message| %>
+                <% page.membership.errors.full_messages.each do |message| %>
                   <li><%= message %></li>
                 <% end %>
               </ul>
@@ -57,13 +57,13 @@
     <% end %>
     <div class="mb-4">
       <%= f.label :role, class: 'block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2' %>
-      <%= f.select :role, options_for_select(@roles, @membership.role), {}, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:focus:border-indigo-400"  %>
+      <%= f.select :role, options_for_select(@roles, page.membership.role), {}, class: "block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:focus:border-indigo-400"  %>
     </div>
     <div class="flex justify-end">
-      <% if !@membership.confirmed? %>
+      <% if !page.membership.confirmed? %>
         <div class="flex flex-col">
-          <% if policy(@organization).invite_member? %>
-            <%= render ButtonComponent.new t(".resend_invitation"), resend_invitation_organization_membership_path(@organization, @membership), type: :link, method: :patch, style: :outline, class: "text-xs px-3 py-1 mr-3" %>
+          <% if page.invite? %>
+            <%= render ButtonComponent.new t(".resend_invitation"), resend_invitation_organization_membership_path(page.organization, page.membership), type: :link, method: :patch, style: :outline, class: "text-xs px-3 py-1 mr-3" %>
           <% end %>
         </div>
       <% end %>
@@ -73,9 +73,9 @@
 
   <hr class="my-6 border-gray-200 dark:border-gray-700"/>
 
-  <%= form_with(url: organization_membership_path(@organization, @membership), method: :delete, confirm: "Are you sure?") do |f| %>
+  <%= form_with(url: organization_membership_path(page.organization, page.membership), method: :delete, confirm: "Are you sure?") do |f| %>
     <div class="flex justify-end">
-    <%= render ButtonComponent.new t(".delete"), type: :submit, style: :outline, disabled: @membership.user == current_user, class: "px-4 py-2 text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-700 dark:hover:bg-red-900/20", data: { confirm: "Are you sure you want to remove this member?" } %>
+    <%= render ButtonComponent.new t(".delete"), type: :submit, style: :outline, disabled: page.member_user == current_user, class: "px-4 py-2 text-red-600 border-red-300 hover:bg-red-50 dark:text-red-400 dark:border-red-700 dark:hover:bg-red-900/20", data: { confirm: "Are you sure you want to remove this member?" } %>
     </div>
   <% end %>
 <% end %>

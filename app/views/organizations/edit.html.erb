@@ -1,5 +1,5 @@
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :settings %>
+  <%= render "organizations/subject", page:, current: :settings %>
 <% end %>
 
 <h1 class="text-h2 mb-10"><%= t("layouts.application.header.settings") %></h1>
@@ -8,7 +8,7 @@
   <%= c.head do %>
     <%= c.title t("layouts.application.header.settings"), icon: "settings" %>
   <% end %>
-  <%= form_with model: @organization, url: organization_path(@organization), method: :patch do |form| %>
+  <%= form_with model: page.organization, url: organization_path(page.organization), method: :patch do |form| %>
     <div>
       <%= form.label :name, "Display Name", class: "block text-b2 font-semibold mb-2" %>
       <%= form.text_field(

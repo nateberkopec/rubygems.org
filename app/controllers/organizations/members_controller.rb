@@ -8,13 +8,7 @@ class Organizations::MembersController < Organizations::BaseController
   rescue_from Pundit::NotAuthorizedError, with: :render_not_found
 
   def index
-    if OrganizationPolicy.new(current_user, @organization).list_memberships?
-      @memberships = @organization.memberships_including_unconfirmed.includes(:user)
-      @memberships_count = @organization.memberships_including_unconfirmed.count
-    else
-      @memberships = @organization.memberships.includes(:user)
-      @memberships_count = @organization.memberships.count
-    end
+    render_organization OrganizationPage::Members
   end
 
   def new
@@ -22,10 +16,12 @@ class Organizations::MembersController < Organizations::BaseController
 
     @membership = @organization.memberships.build
     authorize @membership, :create?
+    render_organization OrganizationPage::MemberForm, membership: @membership
   end
 
   def edit
     authorize @membership, :edit?
+    render_organization OrganizationPage::MemberForm, membership: @membership
   end
 
   def create
@@ -40,7 +36,7 @@ class Organizations::MembersController < Organizations::BaseController
       OrganizationMailer.user_invited(@membership).deliver_later
       redirect_to organization_memberships_path(@organization), notice: t(".member_invited")
     else
-      render :new, status: :unprocessable_content
+      render_organization OrganizationPage::MemberForm, membership: @membership, template: :new, status: :unprocessable_content
     end
   end
 
@@ -50,7 +46,7 @@ class Organizations::MembersController < Organizations::BaseController
     if @membership.save
       redirect_to organization_memberships_path(@organization), notice: t(".member_updated")
     else
-      render :edit, status: :unprocessable_content
+      render_organization OrganizationPage::MemberForm, membership: @membership, template: :edit, status: :unprocessable_content
     end
   end
 

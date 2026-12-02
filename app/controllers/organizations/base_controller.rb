@@ -10,6 +10,11 @@ class Organizations::BaseController < ApplicationController
 
   private
 
+  def render_organization(graph = OrganizationPage, template: action_name, status: :ok, **inputs)
+    page = graph.start(organization: @organization, policy: policy(@organization), user: current_user, **inputs)
+    render_page page, template:, status:
+  end
+
   def find_organization
     @organization = Organization.find_by_handle!(params[:organization_id])
   end

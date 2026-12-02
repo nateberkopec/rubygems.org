@@ -1,22 +1,22 @@
 <%
-  add_breadcrumb t("breadcrumbs.org_name", name: @organization.handle), organization_path(@organization)
+  add_breadcrumb t("breadcrumbs.org_name", name: page.organization.handle), organization_path(page.organization)
   add_breadcrumb t("breadcrumbs.gems")
 %>
 
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :gems %>
+  <%= render "organizations/subject", page:, current: :gems %>
 <% end %>
 
 <h1 class="text-h2 mb-10"><%= t("organizations.show.gems") %></h1>
 
-<%= render GemListComponent.new(title: t("organizations.show.gems"), count: @gems_count, current: @gem_sort, options: @gem_sort_options, collection: @gems) do |c| %>
-  <% if @gems_count.zero? %>
+<%= render GemListComponent.new(title: t("organizations.show.gems"), count: page.gem_count, current: page.sort, options: page.sort_options, collection: page.gems) do |c| %>
+  <% if page.gem_count.zero? %>
     <%= prose do %>
       <i><%= t('organizations.show.no_gems') %></i>
     <% end %>
   <% else %>
     <%= c.divided_list do %>
-      <% @gems.each do |rubygem| %>
+      <% page.gems.each do |rubygem| %>
         <%= c.list_item_to(
           rubygem_path(rubygem.slug),
           title: short_info(rubygem.most_recent_version),

@@ -10,14 +10,13 @@ class Organizations::GemNameReservationsController < Organizations::BaseControll
   def index
     authorize @organization, :list_gem_name_reservations?
 
-    reservations = @organization.gem_name_reservations.order(:name)
-    @gem_name_reservations_count = reservations.count
-    @gem_name_reservations = reservations.page(@page).per(PER_PAGE)
+    render_organization OrganizationPage::Reservations, number: @page, per: PER_PAGE
   end
 
   def new
     @gem_name_reservation = @organization.gem_name_reservations.build
     authorize @gem_name_reservation, :new?
+    render_organization OrganizationPage::ReservationForm, reservation: @gem_name_reservation
   end
 
   def create
@@ -27,7 +26,7 @@ class Organizations::GemNameReservationsController < Organizations::BaseControll
     if @gem_name_reservation.save
       redirect_to organization_gem_name_reservations_path(@organization), notice: t(".gem_name_reserved")
     else
-      render :new, status: :unprocessable_content
+      render_organization OrganizationPage::ReservationForm, reservation: @gem_name_reservation, template: :new, status: :unprocessable_content
     end
   end
 

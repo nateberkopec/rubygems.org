@@ -20,18 +20,7 @@ class OrganizationsController < Organizations::BaseController
 
   # GET /organizations/1
   def show
-    @latest_events = [] # @organization.latest_events
-    @gems = @organization
-      .rubygems
-      .with_versions
-      .name_matches(params[:gem_filter])
-      .sorted_by(@gem_sort)
-      .page(@page)
-      .preload(:most_recent_version, :gem_download)
-      .load_async
-    @gems_count = @organization.rubygems.with_versions.count
-    @memberships = @organization.memberships.includes(:user)
-    @memberships_count = @organization.memberships.count
+    render_organization OrganizationPage::Dashboard, sort: @gem_sort, sort_options: @gem_sort_options, number: @page, filter: params[:gem_filter]
   end
 
   def edit
@@ -39,6 +28,7 @@ class OrganizationsController < Organizations::BaseController
     add_breadcrumb t("breadcrumbs.settings")
 
     authorize @organization
+    render_organization
   end
 
   def update
@@ -47,7 +37,7 @@ class OrganizationsController < Organizations::BaseController
     if @organization.update(organization_params)
       redirect_to organization_path(@organization)
     else
-      render :edit
+      render_organization template: :edit
     end
   end
 

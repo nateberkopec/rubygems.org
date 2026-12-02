@@ -8,18 +8,18 @@ class Organizations::TeamsController < Organizations::BaseController
   def index
     authorize @organization, :list_teams?
 
-    @teams = @organization.organization_teams.order(:name).load
-    @team_size = @teams.size
+    render_organization OrganizationPage::Teams
   end
 
   def show
     @team = @organization.organization_teams.find_by_case_insensitive_handle!(params.expect(:id))
     authorize @team, :show?
+    render_organization OrganizationPage::Team, team: @team
   end
 
   def new
     authorize @organization, :create_team?
-    @team = @organization.organization_teams.build
+    render_organization OrganizationPage::Team, team: @organization.organization_teams.build
   end
 
   def create
@@ -29,7 +29,7 @@ class Organizations::TeamsController < Organizations::BaseController
     if @team.save_with_creation_event(actor: current_user)
       redirect_to organization_teams_path(@organization), notice: t(".team_created")
     else
-      render :new, status: :unprocessable_content
+      render_organization OrganizationPage::Team, team: @team, template: :new, status: :unprocessable_content
     end
   end
 

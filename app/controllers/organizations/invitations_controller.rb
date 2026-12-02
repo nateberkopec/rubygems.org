@@ -7,6 +7,7 @@ class Organizations::InvitationsController < Organizations::BaseController
   before_action :redirect_expired_invitation, only: %i[show update], if: -> { @membership.invitation_expired? }
 
   def show
+    render_page OrganizationPage::Invitation.start(organization: @organization, membership: @membership)
   end
 
   def update

@@ -10,8 +10,6 @@ class Organizations::GemsController < Organizations::BaseController
   layout "subject"
 
   def index
-    @gems = @organization.rubygems.with_versions.name_matches(params[:gem_filter]).sorted_by(@gem_sort)
-      .page(@page).preload(:most_recent_version, :gem_download).load_async
-    @gems_count = @organization.rubygems.with_versions.count
+    render_organization OrganizationPage::Gems, sort: @gem_sort, sort_options: @gem_sort_options, number: @page, filter: params[:gem_filter]
   end
 end

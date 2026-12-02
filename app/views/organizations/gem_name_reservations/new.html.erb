@@ -1,12 +1,12 @@
 <%
   add_breadcrumb "Dashboard", dashboard_path
-  add_breadcrumb t("breadcrumbs.org_name", name: @organization.handle), organization_path(@organization)
-  add_breadcrumb t("breadcrumbs.reservations"), organization_gem_name_reservations_path(@organization)
+  add_breadcrumb t("breadcrumbs.org_name", name: page.organization.handle), organization_path(page.organization)
+  add_breadcrumb t("breadcrumbs.reservations"), organization_gem_name_reservations_path(page.organization)
   add_breadcrumb t("breadcrumbs.reserve_gem_name")
 %>
 
 <% content_for :subject do %>
-  <%= render "organizations/subject", organization: @organization, current: :gem_name_reservations %>
+  <%= render "organizations/subject", page:, current: :gem_name_reservations %>
 <% end %>
 
 <h1 class="text-h2 mb-10"><%= t("organizations.show.reservations") %></h1>
@@ -16,8 +16,8 @@
     <%= c.title t(".title"), icon: "description" %>
   <% end %>
 
-  <%= form_with(model: @gem_name_reservation, url: organization_gem_name_reservations_path(@organization), method: :post) do |f| %>
-    <% if @gem_name_reservation.errors.any? %>
+  <%= form_with(model: page.reservation, url: organization_gem_name_reservations_path(page.organization), method: :post) do |f| %>
+    <% if page.reservation.errors.any? %>
       <div class="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
         <div class="flex">
           <div class="flex-shrink-0">
@@ -25,11 +25,11 @@
           </div>
           <div class="ml-3">
             <h3 class="text-sm font-medium text-red-800 dark:text-red-200">
-              <%= pluralize(@gem_name_reservation.errors.count, "error") %> prohibited this reservation from being saved:
+              <%= pluralize(page.reservation.errors.count, "error") %> prohibited this reservation from being saved:
             </h3>
             <div class="mt-2 text-sm text-red-700 dark:text-red-300">
               <ul class="list-disc pl-5 space-y-1">
-                <% @gem_name_reservation.errors.full_messages.each do |message| %>
+                <% page.reservation.errors.full_messages.each do |message| %>
                   <li><%= message %></li>
                 <% end %>
               </ul>
@@ -40,12 +40,12 @@
     <% end %>
     <div class="mb-4 text-b3 text-neutral-600 dark:text-neutral-400 space-y-2" data-testid="gem-name-reservation-limit">
       <p>
-        <% if @organization.gem_name_reservations_unlimited? %>
+        <% if page.organization.gem_name_reservations_unlimited? %>
           <%= t(".unlimited") %>
-        <% elsif @organization.gem_name_reservations_remaining.zero? %>
-          <%= t(".limit_reached_html", limit: @organization.gem_name_reservation_limit, support_email: mail_to("support@rubygems.org", class: "text-orange-600 underline hover:text-orange-800")) %>
+        <% elsif page.remaining.zero? %>
+          <%= t(".limit_reached_html", limit: page.organization.gem_name_reservation_limit, support_email: mail_to("support@rubygems.org", class: "text-orange-600 underline hover:text-orange-800")) %>
         <% else %>
-          <%= t(".limit_html", limit: @organization.gem_name_reservation_limit, remaining: @organization.gem_name_reservations_remaining, support_email: mail_to("support@rubygems.org", class: "text-orange-600 underline hover:text-orange-800")) %>
+          <%= t(".limit_html", limit: page.organization.gem_name_reservation_limit, remaining: page.remaining, support_email: mail_to("support@rubygems.org", class: "text-orange-600 underline hover:text-orange-800")) %>
         <% end %>
       </p>
       <p data-testid="gem-name-reservation-disclaimer"><%= t(".disclaimer") %></p>
