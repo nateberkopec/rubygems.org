@@ -98,7 +98,9 @@ class OrganizationOnboarding < ApplicationRecord
   end
 
   def create_organization!
-    memberships = invites.filter_map { it.to_membership(actor: created_by) }
+    rows = invites.to_a
+    ActiveRecord::Associations::Preloader.new(records: rows, associations: :user).call
+    memberships = rows.filter_map { it.to_membership(actor: created_by) }
     memberships << build_owner
 
     Organization.create!(
