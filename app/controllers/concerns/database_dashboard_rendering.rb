@@ -2,6 +2,8 @@
 
 module DatabaseDashboardRendering
   include DatabaseOverviewRendering
+  include DatabaseMetricsRendering
+  include DatabaseChartRendering
 
   def space
     @title = "Space"
