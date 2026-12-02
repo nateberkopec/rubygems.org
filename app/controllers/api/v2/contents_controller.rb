@@ -12,13 +12,14 @@ class Api::V2::ContentsController < Api::BaseController
     find_version
     return unless @version
 
-    checksums_file = @version.manifest.checksums_file
-    return render plain: "Content is unavailable for this version.", status: :not_found unless checksums_file
+    render_page ApiPayloadPage::Checksums.start(version: @version) do |page|
+      return render plain: "Content is unavailable for this version.", status: :not_found unless page.file
 
-    respond_to do |format|
-      format.json { render json: checksums_payload(checksums_file) }
-      format.yaml { render yaml: checksums_payload(checksums_file) }
-      format.sha256 { render plain: checksums_file }
+      respond_to do |format|
+        format.json { render json: checksums_payload(page.file) }
+        format.yaml { render yaml: checksums_payload(page.file) }
+        format.sha256 { render plain: page.file }
+      end
     end
   end
 

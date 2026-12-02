@@ -13,17 +13,13 @@ class Api::CompactIndexController < Api::BaseController
 
   def names
     cache_expiry_headers
-    names = GemInfo.ordered_names
-    render_range CompactIndex.names(names)
+    render_index CompactIndexPage::Names.start
   end
 
   def versions
     set_surrogate_key compact_index_versions_surrogate_key
     cache_expiry_headers
-    versions_file = CompactIndex::VersionsFile.new(compact_index_versions_file_location)
-    from_date = versions_file.updated_at
-    extra_gems = GemInfo.compact_index_versions(from_date, version: GemInfo::CURRENT_VERSION)
-    render_range CompactIndex.versions(versions_file, extra_gems)
+    render_index CompactIndexPage::Versions.start(path: compact_index_versions_file_location)
   end
 
   def info
@@ -33,8 +29,7 @@ class Api::CompactIndexController < Api::BaseController
     cache_expiry_headers
     return unless stale?(etag: [@rubygem, GemInfo::CURRENT_VERSION])
 
-    info_params = GemInfo.new(@rubygem.name).compact_index_info(version: GemInfo::CURRENT_VERSION)
-    render_range CompactIndex.info(info_params)
+    render_index CompactIndexPage::Info.start(name: @rubygem.name)
   end
 
   private
@@ -63,6 +58,10 @@ class Api::CompactIndexController < Api::BaseController
 
     cache_expiry_headers(fastly_expiry: 600)
     set_surrogate_key "#{info_prefix}/404 #{info_prefix}/#{gem_name}"
+  end
+
+  def render_index(plan)
+    render_page(plan) { |page| render_range(page.body) }
   end
 
   def render_range(response_body)

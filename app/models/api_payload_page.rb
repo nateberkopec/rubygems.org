@@ -39,6 +39,10 @@ module ApiPayloadPage
     end
   end
 
+  class Checksums < ViewGraph
+    fetch(:file) { |version:| version.manifest.checksums_file }
+  end
+
   class VersionDetail < ViewGraph
     fetch(:body) { |gem:, number:, platform:, ruby_abi:| gem.public_version_payload(number, platform, ruby_abi)&.as_json }
   end
