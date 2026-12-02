@@ -15,7 +15,7 @@ class OrganizationsController < Organizations::BaseController
 
   # GET /organizations
   def index
-    @memberships = current_user.memberships.includes(:organization)
+    render_page AccountMembershipsPage.start(user: current_user)
   end
 
   # GET /organizations/1

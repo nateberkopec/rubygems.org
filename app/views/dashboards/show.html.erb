@@ -1,13 +1,13 @@
 <% @title = t('.title') %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :dashboard %>
+  <%= render "dashboards/subject", user: current_user, current: :dashboard, member: page.memberships.any? %>
 <% end %>
 
 <!-- Main Content -->
 <h1 class="text-h2 mb-10"><%= t(".title") %></h1>
 
-<%= render "dashboards/promo" %>
+<%= render "dashboards/promo" if page.organizations_enabled? && page.memberships.empty? %>
 
 <%= render CardComponent.new do |c| %>
   <%= c.head(divide: true) do %>
@@ -19,16 +19,16 @@
     </div>
   <% end %>
 
-  <% if @latest_updates.empty? %>
+  <% if page.latest_updates.empty? %>
     <%= prose do %>
       <i><%= t('.no_subscriptions_html', :gem_link => link_to(t('.gem_link_text'), rubygem_path("rake"))) %></i>
     <% end %>
   <% else %>
     <%= c.scrollable do %>
       <%= render Card::TimelineComponent.new do |t| %>
-        <% @latest_updates.each do |version| %>
+        <% page.latest_updates.each do |version| %>
           <%= t.timeline_item(version.authored_at, t.link_to_pusher(version)) do %>
-              <div class="flex text-b1 text-neutral-800 dark:text-white"><%= link_to version.rubygem.name, rubygem_path(version.rubygem.slug) %></div>
+              <div class="flex text-b1 text-neutral-800 dark:text-white"><%= link_to version.name, rubygem_path(version.slug) %></div>
               <%= version_number(version) %>
           <% end %>
         <% end %>
@@ -39,15 +39,15 @@
 
 <%= render CardComponent.new do |c| %>
   <%= c.head do %>
-    <%= c.title t(".mine"), icon: "gems", count: @my_gems_count %>
+    <%= c.title t(".mine"), icon: "gems", count: page.my_gems.size %>
   <% end %>
-  <% if @my_gems.empty? %>
+  <% if page.my_gems.empty? %>
     <%= prose do %>
       <i><%= t('.no_owned_html', :creating_link => link_to(t('.creating_link_text'), "https://guides.rubygems.org/make-your-own-gem/")) %></i>
     <% end %>
   <% else %>
     <%= c.divided_list do %>
-      <% @my_gems.each do |rubygem| %>
+      <% page.my_gems.each do |rubygem| %>
         <%= c.list_item_to(
           rubygem_path(rubygem.slug),
           title: short_info(rubygem.most_recent_version),
@@ -68,14 +68,14 @@
   <% end %>
 <% end %>
 
-<% if @subscribed_gems.present? %>
+<% if page.subscribed_gems.present? %>
   <%= render CardComponent.new do |c| %>
     <%= c.head do %>
-      <%= c.title t(".my_subscriptions"), icon: "notifications", count: @subscribed_gems_count %>
+      <%= c.title t(".my_subscriptions"), icon: "notifications", count: page.subscribed_gems_count %>
       <%= link_to t("view_all"), subscriptions_path, class: "text-sm text-orange-500" %>
     <% end %>
     <%= c.list do %>
-      <% @subscribed_gems.each do |gem| %>
+      <% page.subscribed_gems.each do |gem| %>
         <%= c.list_item_to(rubygem_path(gem.slug), title: short_info(gem.most_recent_version)) do %>
           <h3 class="text-b1"><%= gem.name %></h3>
           <p class="text-b3 text-neutral-600"><%= short_info(gem.most_recent_version) %></p>
@@ -85,20 +85,20 @@
   <% end %>
 <% end %>
 
-<% if current_user.memberships.any? %>
+<% if page.memberships.any? %>
   <!-- Organizations -->
   <%= render CardComponent.new do |c| %>
     <%= c.head do %>
-      <%= c.title t(".organizations"), icon: "organizations", count: current_user.memberships.count %>
+      <%= c.title t(".organizations"), icon: "organizations", count: page.memberships.size %>
       <%= link_to t("view_all"), organizations_path, class: "text-sm text-orange-500" %>
     <% end %>
     <%= c.divided_list do %>
-      <% current_user.memberships.preload(:organization).each do |membership| %>
-        <%= c.list_item_to(organization_path(membership.organization)) do %>
+      <% page.memberships.each do |membership| %>
+        <%= c.list_item_to(organization_path(membership.handle)) do %>
           <div class="flex flex-row w-full justify-between items-center">
             <div class="flex flex-col">
-              <p class="text-neutral-800 dark:text-white"><%= membership.organization.name %></p>
-              <p class="text-b3 text-neutral-600"><%= membership.organization.handle %></p>
+              <p class="text-neutral-800 dark:text-white"><%= membership.name %></p>
+              <p class="text-b3 text-neutral-600"><%= membership.handle %></p>
             </div>
             <p class="text-neutral-500 capitalize"><%= membership.role %></p>
           </div>

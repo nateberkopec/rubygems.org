@@ -5,31 +5,31 @@
 %>
 
 <% content_for :subject do %>
-  <%= render "dashboards/subject", user: current_user, current: :organizations %>
+  <%= render "dashboards/subject", user: current_user, current: :organizations, member: page.memberships.any? %>
 <% end %>
 
 <!-- Main Content -->
 <h1 class="text-h2 mb-10 space-x-2">
   <span><%= t("dashboards.show.organizations") %></span>
-  <% unless @memberships.size.zero? %>
-    <span class="font-light text-neutral-600"><%= @memberships.size %></span>
+  <% unless page.memberships.size.zero? %>
+    <span class="font-light text-neutral-600"><%= page.memberships.size %></span>
   <% end %>
 </h1>
 
 <!-- Organizations -->
 <%= render CardComponent.new do |c| %>
   <%= c.divided_list do %>
-    <% if @memberships.size.zero? %>
+    <% if page.memberships.size.zero? %>
       <%= c.list_item do %>
         <%= t(".no_organizations") %>
       <% end %>
     <% else %>
-      <% @memberships.each do |membership| %>
-        <%= c.list_item_to(organization_path(membership.organization.handle)) do %>
+      <% page.memberships.each do |membership| %>
+        <%= c.list_item_to(organization_path(membership.handle)) do %>
           <div class="flex flex-row w-full justify-between items-center">
             <div class="flex flex-col">
-              <p class="text-neutral-800 dark:text-white"><%= membership.organization.name %></p>
-              <p class="text-b3 text-neutral-600"><%= membership.organization.handle %></p>
+              <p class="text-neutral-800 dark:text-white"><%= membership.name %></p>
+              <p class="text-b3 text-neutral-600"><%= membership.handle %></p>
             </div>
             <p class="text-neutral-500 capitalize"><%= membership.role %></p>
           </div>
@@ -37,7 +37,7 @@
       <% end %>
     <% end %>
   <% end %>
-  <% if organizations_enabled?(current_user) %>
+  <% if page.organizations_enabled? %>
     <div class="pt-6 flex flex-row justify-end">
       <%= render ButtonComponent.new organization_onboarding_name_path, type: :link, style: :outline, color: :neutral do %>
         <span class="flex items-center">

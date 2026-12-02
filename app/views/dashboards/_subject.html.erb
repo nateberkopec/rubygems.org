@@ -1,4 +1,4 @@
-<%# locals: (user:, current:) -%>
+<%# locals: (user:, current:, member: user.memberships.any?) -%>
 
 <div class="mb-8 space-y-4">
   <div class="flex flex-wrap lg:flex-col items-start mb-6 lg:mb-10">
@@ -41,7 +41,7 @@
 <%= render Subject::NavComponent.new(current:) do |nav| %>
   <%= nav.link t("layouts.application.header.dashboard"), dashboard_path, name: :dashboard, icon: "space-dashboard" %>
   <%= nav.link t("dashboards.show.my_subscriptions"), subscriptions_path, name: :subscriptions, icon: "notifications" %>
-  <% if current_user.memberships.any? %>
+  <% if member %>
     <%= nav.link t("dashboards.show.organizations"), organizations_path, name: :organizations, icon: "organizations" %>
   <% end %>
   <%= nav.link t("layouts.application.header.settings"), edit_settings_path, name: :settings, icon: "settings" %>

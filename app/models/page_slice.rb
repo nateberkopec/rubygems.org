@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
-class PageSlice < Data.define(:records, :current_page, :limit_value, :total_count, :model_name)
+PageSlice = Data.define(:records, :current_page, :limit_value, :total_count, :model_name) do
   include Enumerable
 
   delegate :each, :size, :empty?, to: :records
+
+  def self.from(scope, &block)
+    records = scope.load.map(&block).freeze
+    new(records, scope.current_page, scope.limit_value, scope.total_count, scope.model.model_name)
+  end
 
   def total_pages = total_count.ceildiv(limit_value)
   def offset_value = (current_page - 1) * limit_value

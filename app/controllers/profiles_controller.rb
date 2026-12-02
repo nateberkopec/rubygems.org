@@ -15,12 +15,13 @@ class ProfilesController < ApplicationController
   layout "subject", only: %i[show edit update]
 
   def show
-    @user = User.confirmed.find_by_slug!(params[:id])
-    return render_not_found unless @user
-    @rubygems = @user.rubygems.with_versions.name_matches(params[:gem_filter]).sorted_by(@gem_sort)
+    user = User.confirmed.find_by_slug!(params[:id])
+    return render_not_found unless user
+
+    scope = user.rubygems.with_versions.name_matches(params[:gem_filter]).sorted_by(@gem_sort)
       .page(@page).preload(:most_recent_version, :gem_download).strict_loading
-    @gems_count = @user.rubygems.with_versions.count
-    add_breadcrumb @user.display_handle
+    add_breadcrumb user.display_handle
+    render_page ProfilePage.start(user:, profile: ProfilePage.header(user, current_user), scope:, sort: @gem_sort, sort_options: @gem_sort_options)
   end
 
   def me

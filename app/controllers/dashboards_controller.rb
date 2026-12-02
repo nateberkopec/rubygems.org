@@ -13,9 +13,7 @@ class DashboardsController < ApplicationController
 
     respond_to do |format|
       format.html do
-        find_my_gems
-        find_subscribed_gems
-        find_latest_updates
+        render_page DashboardPage.start(user: current_user)
       end
       format.atom do
         @versions = Version.subscribed_to_by(api_or_logged_in_user).published.limit(Gemcutter::DEFAULT_PAGINATION)
@@ -38,34 +36,5 @@ class DashboardsController < ApplicationController
 
   def api_or_logged_in_user
     current_user || @api_key.user
-  end
-
-  def find_my_gems
-    @my_gems_count = current_user.rubygems.with_versions.count
-    @my_gems = current_user
-      .rubygems
-      .with_versions
-      .by_downloads
-      .preload(:most_recent_version, :gem_download)
-      .load_async
-  end
-
-  def find_subscribed_gems
-    @subscribed_gems_count = current_user.subscribed_gems.with_versions.count
-    @subscribed_gems = current_user
-      .subscribed_gems
-      .with_versions
-      .limit(5)
-      .preload(:most_recent_version)
-      .load_async
-  end
-
-  def find_latest_updates
-    @latest_updates = Version
-      .subscribed_to_by(current_user)
-      .published
-      .limit(Gemcutter::DEFAULT_PAGINATION)
-      .preload(:rubygem, :pusher, pusher_api_key: :owner)
-      .load_async
   end
 end

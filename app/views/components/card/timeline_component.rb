@@ -38,25 +38,15 @@ class Card::TimelineComponent < ApplicationComponent
     end
   end
 
-  def link_to_api_key(api_key_owner)
-    case api_key_owner
-    when OIDC::TrustedPublisher::GitHubAction
-      div(class: "flex items-center") do
-        span(class: "w-6 h-6 inline-block mr-2 rounded") do
-          image_tag "github_icon.png", width: 48, height: 48, theme: :light, alt: "GitHub", title: api_key_owner.name
-        end
-        span { "GitHub Actions" }
-      end
-    else
-      raise ArgumentError, "unknown api_key_owner type #{api_key_owner.class}"
-    end
-  end
+  def link_to_pusher(update)
+    return link_to_user(update.pusher) if update.pusher
+    return unless update.publisher
 
-  def link_to_pusher(version)
-    if version.pusher.present?
-      link_to_user(version.pusher)
-    elsif version.pusher_api_key&.owner.present?
-      link_to_api_key(version.pusher_api_key.owner)
+    div(class: "flex items-center") do
+      span(class: "w-6 h-6 inline-block mr-2 rounded") do
+        image_tag "github_icon.png", width: 48, height: 48, theme: :light, alt: "GitHub", title: update.publisher
+      end
+      span { "GitHub Actions" }
     end
   end
 end
