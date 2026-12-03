@@ -120,9 +120,14 @@ class OAuthTest < ActionDispatch::IntegrationTest
     do_login
 
     assert_response :forbidden
-    assert_nil cookies["rubygems_admin_oauth_github"]
+    assert_nil cookies["rubygems_admin_oauth_github_user"]
     assert_equal "Validation failed: Is admin missing rubygems org, Is admin not a member of the rubygems org", response.body
     assert_empty Admin::GitHubUser.all
+
+    get avo.resources_users_path
+
+    assert_response :success
+    assert_select "button", text: "Log in with GitHub"
   end
 
   context "with an existing user for the github_id" do
