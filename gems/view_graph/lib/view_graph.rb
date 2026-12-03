@@ -30,12 +30,21 @@ class ViewGraph
 
   def self.start(**inputs)
     RenderGuard.check_start!(self)
-    new(**inputs)
+    new(**inputs).freeze
   end
 
-  private_class_method :new, :input, :fetch, :sources=, :input_fields=
+  private_class_method :input, :fetch, :sources=, :input_fields=
 
   def initialize(**inputs)
+    @schedulers = {}
+    @nodes = {}
+    return if self.class.sources.empty? && self.class.input_fields.empty?
+
+    RenderGuard.check_start!(self.class)
+    prepare_fields(inputs)
+  end
+
+  private def prepare_fields(inputs)
     @inputs = inputs.dup
     self.class.input_fields.each { |name, prepare| @inputs[name] = prepare.call(**inputs) if prepare }
     @inputs.freeze
@@ -44,12 +53,29 @@ class ViewGraph
     @nodes = sources.each_with_object({}) do |(name, (parents, connection, loader)), nodes|
       after = parents.map { |parent| nodes.fetch(parent) { Concurrent::Promises.fulfilled_future(@inputs.fetch(parent)) } }
       nodes[name] = plan.fetch(after:, connection:) { |*values| loader.call(*values, **inputs) }
-    end.freeze
-    freeze
+    end
+  end
+
+  def fetch(name, after: [], connection: true, &loader)
+    RenderGuard.check_start!(self.class)
+    raise FrozenError, "Cannot register fields on a started plan" if frozen?
+    raise ArgumentError, "Expected a loader for #{name}" unless loader
+    raise ArgumentError, "Duplicate field: #{name}" if respond_to?(name, true)
+
+    parents = Array(after).map { |parent| @nodes.fetch(parent) }
+    pool = ActiveRecord::Base.connection_pool
+    context = [connection, pool, ActiveRecord::Base.current_role, ActiveRecord::Base.current_shard, connection && pool.active_connection?]
+    scheduler = @schedulers[context] ||= Fetches.new(database: connection)
+    future = scheduler.fetch(after: parents, connection:, &loader)
+    @nodes[name] = future
+    define_singleton_method(name) { future.value! }
+    self
   end
 end
 
 require_relative "view_graph/executors"
 require_relative "view_graph/fetches"
 require_relative "view_graph/render_guard"
+require_relative "view_graph/guarded_rendering"
+require_relative "view_graph/controller"
 require_relative "view_graph/rendering"

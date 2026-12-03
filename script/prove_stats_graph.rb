@@ -30,13 +30,13 @@ puts "PASS: PostgreSQL skipped the maximum on the empty page"
 
 probe = nil
 reads = 0
-StatsPage::GemRow.prepend(Module.new do
+StatsRankings::GemRow.prepend(Module.new do
   define_method(:downloads) do
     reads += 1
     case probe
     when :owners then public_send(probe)
     when :query, :cached then Rubygem.find_by!(name:)
-    when :late then StatsPage.start(page: 1).gems
+    when :late then ViewGraph.new.fetch(:late) { User.count }
     end
     super()
   end
@@ -45,7 +45,7 @@ StatsController.before_action { Rubygem.find_by!(name: first_name) if probe == :
 
 { owners: [NoMethodError, "owners"], query: [ViewGraph::RenderGuard::UndeclaredQuery, "Rubygem Load"],
   cached: [ViewGraph::RenderGuard::UndeclaredQuery, "CACHE Rubygem Load"],
-  late: [ViewGraph::RenderGuard::LateStart, "StatsPage started during render"] }.each do |mode, (type, message)|
+  late: [ViewGraph::RenderGuard::LateStart, "ViewGraph started during render"] }.each do |mode, (type, message)|
   probe = mode
   reads = 0
   begin
@@ -70,13 +70,19 @@ User.singleton_class.prepend(Module.new do
     super(*args)
   end
 end)
-StatsPage.prepend(Module.new do
+reader = Module.new do
   define_method(:users) do
     reading.set
     super()
   end
+end
+StatsController.prepend(Module.new do
+  define_method(:index) do
+    super()
+    page.singleton_class.prepend(reader)
+  end
 end)
-StatsPage::Rankings.singleton_class.prepend(Module.new do
+StatsRankings.singleton_class.prepend(Module.new do
   define_method(:new) { |*args| super(*args).tap { rankings_ready.set } }
 end)
 
@@ -93,13 +99,13 @@ end
 puts "PASS: ERB reached the pending count; rankings finished without a view read; releasing count completed HTTP 200"
 
 joined = Concurrent::Event.new
-page_type = Class.new(StatsPage) do
-  fetch :totals, after: %i[gems users] do |gems, users|
-    joined.set
-    [gems, users]
-  end
+page = ViewGraph.new
+page.fetch(:gems) { Rubygem.total_count }
+page.fetch(:users) { User.count }
+page.fetch :totals, after: %i[gems users] do |gems, users|
+  joined.set
+  [gems, users]
 end
-page = page_type.start(page: 1)
 raise "Dependent field required a view read" unless joined.wait(5)
 raise "Incorrect dependent values" unless page.totals == [Rubygem.total_count, User.count]
 puts "PASS: both parents fed a dependent node before its first read"

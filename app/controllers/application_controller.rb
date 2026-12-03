@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ApplicationController < ActionController::Base
+  include ViewGraph::Controller
   include ViewGraph::Rendering
   include Clearance::Authentication
   include Pundit::Authorization
