@@ -21,11 +21,13 @@ class GemTransferPage < ViewGraph
       Pundit.policy!(user, membership).create?
     end
 
-    fetch :roles, after: %i[invites can_invite_owner?] do |invites, can_invite_owner, **|
+    input(:locale) { |**| I18n.locale }
+
+    fetch :roles, after: %i[invites can_invite_owner? locale], connection: false do |invites, can_invite_owner, locale, **|
       next if invites.empty?
       roles = OrganizationInvite.roles
       roles = roles.except("owner") unless can_invite_owner
-      roles.map { |role, _| [Membership.human_attribute_name("role.#{role}"), role] }.freeze
+      roles.map { |role, _| [Membership.human_attribute_name("role.#{role}", locale:), role] }.freeze
     end
   end
 end
