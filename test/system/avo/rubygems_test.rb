@@ -251,6 +251,7 @@ class Avo::RubygemsSystemTest < ApplicationSystemTestCase
 
     within("[role='dialog']") do
       assert_text "yank all versions of 2 selected gems"
+      assert_selector "textarea[name='fields[comment]'][autofocus]"
       fill_in "Comment", with: "Yanking gems from a malicious campaign"
       click_button "Yank Rubygem"
     end
