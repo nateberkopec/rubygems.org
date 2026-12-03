@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
 module JobDashboardPage
+  class ModuleAsset < ViewGraph
+    fetch :body, connection: false do |name:|
+      path = GoodJob::FrontendsController.js_modules[name] || raise(ActionController::RoutingError, "Not Found")
+      File.read(path)
+    end
+  end
+
   class JobList < ViewGraph
     input :filter
     delegate :state_names, :to_params, to: :filter

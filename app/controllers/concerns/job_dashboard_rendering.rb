@@ -1,6 +1,27 @@
 # frozen_string_literal: true
 
 module JobDashboardRendering
+  module Frontends
+    def static
+      path = GoodJob::FrontendsController::STATIC_ASSETS.dig(params[:format].to_sym, params[:name].to_sym)
+      raise ActionController::RoutingError, "Not Found" unless path
+
+      render_asset StaticFilePage.start(path:)
+    end
+
+    def module
+      raise ActionController::RoutingError, "Not Found" unless params[:format] == "js"
+
+      render_asset JobDashboardPage::ModuleAsset.start(name: params[:name].to_sym)
+    end
+
+    private
+
+    def render_asset(page)
+      render_page(page) { render body: page.body, content_type: request.format.to_s }
+    end
+  end
+
   module Jobs
     def index
       render_page JobDashboardPage::Index.start(filter: GoodJob::JobsFilter.new(params))
