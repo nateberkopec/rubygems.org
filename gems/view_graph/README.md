@@ -1,5 +1,15 @@
 # ViewGraph
 
+RubyGems.org loads this gem from `gems/view_graph` via Bundler. To build the same source as a standalone `.gem`, run these commands from the repository root:
+
+```sh
+mkdir -p tmp
+cd gems/view_graph
+gem build --strict view_graph.gemspec --output ../../tmp/view_graph-0.1.0.gem
+```
+
+Build from the gem directory so RubyGems resolves the packaged `lib/` files relative to the gem, not the Rails application. In another Rails app, install the artifact, add `gem "view_graph", "0.1.0"` to its Gemfile, and run `bundle install --local` if all dependencies are already installed.
+
 Start a read plan in the controller, then pass it to a Rails template as the `page` local:
 
 ```ruby
