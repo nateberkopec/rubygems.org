@@ -10,7 +10,7 @@ xml.feed "xmlns" => "http://www.w3.org/2005/Atom" do
 
   xml.updated(page.entries.first.gem_updated_at.iso8601) if page.entries.any?
 
-  xml.author { xml.name "Rubygems" }
+  xml.author { xml.text! "" }
 
   page.entries.each do |version|
     xml.entry do
