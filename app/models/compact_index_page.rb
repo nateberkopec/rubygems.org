@@ -6,11 +6,9 @@ module CompactIndexPage
   end
 
   class Versions < ViewGraph
-    fetch :body do |path:|
-      file = CompactIndex::VersionsFile.new(path)
-      updates = GemInfo.compact_index_versions(file.updated_at, version: GemInfo::CURRENT_VERSION)
-      CompactIndex.versions(file, updates)
-    end
+    fetch(:updated_at, connection: false) { |path:| CompactIndex::VersionsFile.new(path).updated_at }
+    fetch(:updates, after: :updated_at) { |date, **| GemInfo.compact_index_versions(date, version: GemInfo::CURRENT_VERSION) }
+    fetch(:body, after: :updates, connection: false) { |updates, path:| CompactIndex.versions(CompactIndex::VersionsFile.new(path), updates) }
   end
 
   class Info < ViewGraph
