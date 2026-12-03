@@ -60,7 +60,7 @@ Use **new inline vs. new pool-width** to isolate scheduling: same SQL, object co
 
 - The `<main>` SHA-256 matches upstream on pages 1, 2, 3 and 10: a full first and second page, a partial page, and an empty page. It covers the rendered counts, links, meter widths and pagination.
 - [`prove_stats_parallelism.rb`](../script/prove_stats_parallelism.rb) holds ERB before its first read, adds an advisory-lock gate to each real SQL statement, then inspects `pg_stat_activity` through a separate connection outside the AR pool. In pool-width mode it found `gems`, `users`, `downloads` and `rankings` on four distinct backends, with four of five AR connections busy and no checkout waiters. It also verified two connections with `X=2`, one inline, and two when `X=9` against a pool of two. Each request completed with all connections returned. These are statements admitted concurrently, not four CPUs observed executing simultaneously.
-- [`prove_stats_graph.rb`](../script/prove_stats_graph.rb) checks the empty-page maximum, missing fields, cold and cached hidden SQL on row one, rendering up to a pending value, and a two-parent continuation that finishes without a view read.
+- [`prove_stats_graph.rb`](../script/prove_stats_graph.rb) checks the empty-page maximum, missing fields, hidden SQL (including cache hits), and starting a graph on row one. It verifies that rendering can reach a pending value, a two-parent continuation finishes before its field is read, and a failed lookup releases its connection without running its dependent or retrying. It also checks that a caller-thread policy decision gates connection-free I/O.
 - The stats controller, stats Chromium system test and gem download model tests passed (28 tests, 65 assertions).
 
 ## Reproduce

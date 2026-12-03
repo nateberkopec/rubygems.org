@@ -104,6 +104,30 @@ raise "Dependent field required a view read" unless joined.wait(5)
 raise "Incorrect dependent values" unless page.totals == [Rubygem.total_count, User.count]
 puts "PASS: both parents fed a dependent node before its first read"
 
+attempts = Concurrent::AtomicFixnum.new
+skipped = Concurrent::Event.new
+independent = Concurrent::Event.new
+failing_page = Class.new(ViewGraph) do
+  fetch :missing do
+    attempts.increment
+    Rubygem.find_by!(name: nil)
+  end
+  fetch(:independent) { Rubygem.count.tap { independent.set } }
+  fetch(:joined, after: %i[independent missing]) { skipped.set }
+end.start
+raise "Sibling did not finish independently" unless independent.wait(5)
+%i[joined missing joined].each do |field|
+  failing_page.public_send(field)
+  raise "#{field} did not propagate the failed lookup"
+rescue ActiveRecord::RecordNotFound => e
+  raise unless e.model == "Rubygem"
+end
+raise "Failed fetch ran again" unless attempts.value == 1
+raise "Dependent ran after a failed prerequisite" if skipped.set?
+raise "Sibling result was lost" unless failing_page.independent == Rubygem.count
+raise "Failed graph retained a database lease" unless ActiveRecord::Base.connection_pool.stat[:busy].zero?
+puts "PASS: failed lookup preserved its exception, skipped its dependent, did not retry, and released its lease"
+
 caller_thread = Thread.current
 entered = Concurrent::Event.new
 release_io = Concurrent::Event.new
