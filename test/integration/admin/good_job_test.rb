@@ -18,5 +18,13 @@ class Admin::GoodJobTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     page.assert_text "GoodJob 👍"
+
+    admin.update!(is_admin: false)
+    JobDashboardPage::Index.expects(:start).never
+    get "/admin/good_job/jobs"
+
+    assert_response :success
+    page.assert_text "Log in with GitHub"
+    page.assert_no_text "GoodJob 👍"
   end
 end
