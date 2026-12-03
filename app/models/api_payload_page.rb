@@ -34,11 +34,11 @@ module ApiPayloadPage
   end
 
   class Search < ViewGraph
-    fetch(:body) { |searcher:| searcher.api_search }
+    fetch(:body, connection: false) { |searcher:| searcher.api_search }
   end
 
   class Suggestions < ViewGraph
-    fetch(:body) { |searcher:| searcher.suggestions }
+    fetch(:body, connection: false) { |searcher:| searcher.suggestions }
   end
 
   class Owners < ViewGraph

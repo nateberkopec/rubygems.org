@@ -11,7 +11,7 @@ class SearchPage < ViewGraph
 
   input :sort, :sort_options, :yanked_filter, :query
 
-  fetch :result do |searcher:, error: nil, **|
+  fetch :result, connection: false do |searcher:, error: nil, **|
     message, result = searcher ? searcher.search : [error, nil]
     next Result.new(message, nil, nil, nil) unless result
 
