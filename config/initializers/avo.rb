@@ -152,7 +152,7 @@ Rails.configuration.to_prepare do
   Avo::ActionsController.prepend AdminActionRendering
   [Avo::ResourcesController, Avo::AssociationsController].each do |controller|
     controller.prepend AdminResourceRendering
-    controller.helper_method :admin_event_targets
+    controller.helper_method :admin_event_targets, :admin_attestation_validity
   end
   Avo::Fields::BelongsToField.prepend AdminFormOptions::Field
   Avo::BaseController.prepend AvoAuditable

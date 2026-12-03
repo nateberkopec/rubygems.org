@@ -7,6 +7,10 @@ module AdminResourceRendering
     @event_page.targets
   end
 
+  def admin_attestation_validity
+    @attestation_page.validity
+  end
+
   def apply_pagination
     super
     @records = AdminResourcePage.start(scope: @records).records
@@ -16,10 +20,19 @@ module AdminResourceRendering
     return super unless @resource
     form = is_a?(Avo::ResourcesController) && %w[edit update new create].include?(action_name)
     prepare_record if @record && (form || action_name == "show")
-    @event_page = AdminEventPage.start(events: @records || Array(@record)) if @resource.model_class < Events::Tags
+    prepare_display_fields
     return super unless form
 
     Current.set(admin_form_options: AdminFormOptions.new(@resource)) { super }
+  end
+
+  def prepare_display_fields
+    records = @records || Array(@record)
+    if @resource.model_class < Events::Tags
+      @event_page = AdminEventPage.start(events: records)
+    elsif @resource.model_class == Attestation && %w[index show].include?(action_name)
+      @attestation_page = AdminResourcePage::Attestations.start(records:)
+    end
   end
 
   def prepare_record

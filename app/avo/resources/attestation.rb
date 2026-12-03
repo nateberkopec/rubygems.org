@@ -13,9 +13,7 @@ class Avo::Resources::Attestation < Avo::BaseResource
     field :id, as: :id
 
     field :valid, as: :boolean, only_on: %i[index show] do
-      Rails.cache.fetch(["attestation-valid-bundle", record.id, record.updated_at]) do
-        record.valid_bundle?
-      end
+      Avo::Current.view_context.admin_attestation_validity.fetch(record.id)
     end
 
     field :version, as: :belongs_to
